@@ -1,0 +1,1697 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sigma Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Golos+Text:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Sigma Lab — L·A·B = Learn And Build.
+   Layout: header → (sidebar | center | right rail). Lesson page: (course panel | lesson | requirements).
+   Single navy theme by choice. */
+:root{
+  --bg:#101a2b;
+  --panel:#18253a;
+  --panel-2:#20304a;
+  --line:#2a3b57;
+  --ink:#eef3fb;
+  --muted:#93a3bb;
+  --accent:#1e8bff;
+  --accent-soft:#163a66;
+  --gold:#ffb020;
+  --ok:#22c55e;
+  --ok-soft:#14472e;
+  --bad:#ff5d73;
+  --cream:#fff6ec;
+  --py:#4cc3f0; --cpp:#8fa6ff; --web:#ff7a59;
+  --font-display:"Unbounded","Golos Text",system-ui,sans-serif;
+  --font-body:"Golos Text",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  --r:16px;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3{margin:0;font-weight:700;text-wrap:balance}
+p{margin:0}
+a{color:var(--accent)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.hidden{display:none!important}
+.muted{color:var(--muted)}
+.mono{font-family:var(--font-mono)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- controls ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);background:var(--panel-2);padding:10px 16px;border-radius:12px;cursor:pointer;font-weight:600;color:var(--ink);text-decoration:none;white-space:nowrap;transition:background .15s,border-color .15s}
+.btn:hover{border-color:#3b5170;background:#263a58}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:#3a9bff}
+.btn.ghost{background:transparent}
+.btn.outline{background:transparent;border-color:#5a6f8f}
+.btn.small{padding:7px 12px;font-size:13.5px;border-radius:10px}
+.btn.danger{background:transparent;border-color:#5a2632;color:var(--bad)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.input{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 13px;width:100%}
+.input:focus{border-color:var(--accent);outline:none}
+textarea.input{resize:vertical;min-height:90px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:13px;color:var(--muted);font-weight:500}
+.err{color:var(--bad);font-size:13px;min-height:18px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;padding:3px;background:var(--panel)}
+.seg button{border:0;background:transparent;padding:5px 10px;border-radius:7px;cursor:pointer;font-weight:600;font-size:12.5px;color:var(--muted)}
+.seg button.on{background:var(--accent);color:#fff}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:8px;background:var(--panel-2);color:var(--muted)}
+.pill.ok{background:var(--ok-soft);color:#7ff0ad}
+.pill.blue{background:var(--accent-soft);color:#7dbaff}
+.pill.gold{background:#3a2c0c;color:var(--gold)}
+.bar{height:6px;background:var(--panel-2);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--cc,var(--accent));border-radius:99px;transition:width .4s}
+.card{background:var(--panel);border-radius:var(--r);padding:20px}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.card-h h2{font-size:20px}
+.link{border:0;background:none;color:var(--accent);cursor:pointer;font-weight:600;padding:0;font-size:14px}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+
+/* ---------- brand ---------- */
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.logo-mark{width:40px;height:40px;border-radius:12px;background:var(--accent);display:grid;place-items:center;flex:none}
+.logo-txt{display:flex;flex-direction:column;line-height:1}
+.logo-txt b{font-family:var(--font-display);font-weight:800;font-size:19px;letter-spacing:.02em}
+.logo-txt span{font-size:9.5px;letter-spacing:.2em;margin-top:5px;color:var(--muted);display:block;white-space:nowrap}
+.logo-txt span i{font-style:normal;color:var(--gold)}
+
+/* ---------- header ---------- */
+.hdr{background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:40}
+.hdr-in{max-width:1720px;margin:0 auto;display:flex;align-items:center;gap:16px;padding:12px clamp(16px,3vw,40px);min-height:72px}
+.hdr-title{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;min-width:0}
+.hdr-title b{font-size:21px;text-transform:uppercase;letter-spacing:.01em}
+.hdr-title span{color:var(--muted)}
+.hdr-right{margin-left:auto;display:flex;align-items:center;gap:14px}
+.icon-btn{position:relative;width:44px;height:44px;border-radius:50%;border:0;background:transparent;display:grid;place-items:center;cursor:pointer;color:var(--ink)}
+.icon-btn:hover{background:var(--panel-2)}
+.icon-btn .dot{position:absolute;top:9px;right:10px;width:9px;height:9px;border-radius:50%;background:var(--bad);border:2px solid var(--panel)}
+.avatar{border-radius:50%;display:grid;place-items:center;font-weight:700;color:#0b1220;flex:none;width:40px;height:40px;font-size:14px}
+.avatar.lg{width:46px;height:46px}
+.avatar.xl{width:88px;height:88px;font-size:30px;font-family:var(--font-display)}
+.drop{position:absolute;right:0;top:calc(100% + 8px);background:var(--panel);border:1px solid var(--line);border-radius:14px;width:340px;max-width:calc(100vw - 32px);box-shadow:0 24px 60px -20px #000;padding:8px;z-index:60}
+.drop .dh{display:flex;justify-content:space-between;align-items:center;padding:8px 10px 10px;font-weight:700}
+.drop .it{display:flex;gap:10px;align-items:flex-start;padding:10px;border-radius:10px;width:100%;border:0;background:transparent;text-align:left;cursor:pointer;font-size:14px}
+.drop .it:hover{background:var(--panel-2)}
+.drop .it .b{width:8px;height:8px;border-radius:50%;background:var(--accent);margin-top:7px;flex:none}
+.drop .it.read .b{background:transparent}
+.drop .it small{display:block;color:var(--muted);font-size:12px}
+.burger{display:none}
+.crumbbar{border-bottom:1px solid var(--line);background:var(--bg)}
+.crumbbar .in{max-width:1720px;margin:0 auto;padding:14px clamp(16px,3vw,40px);display:flex;align-items:center;gap:12px;font-size:17px}
+.crumbbar button{border:0;background:none;cursor:pointer;color:var(--muted);display:flex;gap:8px;align-items:center;padding:0;font-size:17px}
+.crumbbar b{font-weight:700}
+
+/* ---------- page grids ---------- */
+.page{max-width:1720px;margin:0 auto;padding:20px clamp(16px,3vw,40px) 120px;display:grid;gap:20px;align-items:start}
+.page.g3{grid-template-columns:330px minmax(0,1fr) 360px}
+.page.g2{grid-template-columns:330px minmax(0,1fr)}
+.page.learn{grid-template-columns:360px minmax(0,1fr) 360px}
+.col{display:flex;flex-direction:column;gap:20px;min-width:0}
+.sticky{position:sticky;top:92px}
+
+/* ---------- sidebar menu ---------- */
+.side{background:var(--panel);border-radius:var(--r);padding:10px}
+.menu{display:flex;flex-direction:column;gap:2px}
+.menu button{display:flex;align-items:center;gap:14px;padding:13px 14px;border-radius:12px;border:0;background:transparent;color:var(--ink);cursor:pointer;text-align:left;width:100%;font-size:16px;font-weight:500}
+.menu button svg{width:20px;height:20px;flex:none;color:var(--muted)}
+.menu button:hover{background:var(--panel-2)}
+.menu button.active{background:var(--accent-soft);color:#5aaaff}
+.menu button.active svg{color:#5aaaff}
+.menu .cnt{margin-left:auto;font-size:12px;background:var(--accent);color:#fff;border-radius:99px;padding:1px 8px;font-weight:700}
+.side-drawer-bg{display:none}
+
+/* ---------- home ---------- */
+.banners{display:grid;grid-template-columns:1.45fr 1fr;gap:20px}
+.banner{position:relative;overflow:hidden;border-radius:var(--r);min-height:300px;padding:22px 24px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;border:0;text-align:left;color:#fff}
+.banner .tag{font-family:var(--font-display);font-size:13px;letter-spacing:.06em;opacity:.9}
+.banner h3{font-size:clamp(22px,2.2vw,34px);font-weight:800;line-height:1.08;max-width:15ch;position:relative;z-index:2}
+.banner .chip{display:inline-block;background:#fff;color:#0b1220;font-weight:800;padding:6px 12px;border-radius:8px;transform:rotate(-3deg);font-size:15px;margin-bottom:12px;position:relative;z-index:2}
+.banner .art{position:absolute;right:14px;bottom:-12px;font-family:var(--font-mono);font-weight:600;line-height:.9;opacity:.95;z-index:1;text-align:right;pointer-events:none}
+.banner.b1{background:radial-gradient(120% 120% at 100% 0%,#2a6fd6 0%,#123a7a 45%,#0c1d3d 100%)}
+.banner.b1 .art{font-size:clamp(56px,5.2vw,92px);color:#ffd166;opacity:.55;text-shadow:0 6px 0 #0b1f45}
+.banner.b2{background:radial-gradient(120% 120% at 0% 100%,#5a3fd1 0%,#22195a 55%,#120d2e 100%)}
+.banner.b2 .art{font-size:clamp(64px,6vw,110px);color:#9fb2ff;opacity:.5;text-shadow:0 6px 0 #120d2e}
+.banner .go{display:inline-flex;align-items:center;gap:8px;font-weight:700;position:relative;z-index:2;background:rgba(255,255,255,.14);padding:8px 14px;border-radius:10px;align-self:flex-start;backdrop-filter:blur(4px)}
+.dirs{display:flex;gap:22px;flex-wrap:wrap}
+.dir{display:flex;flex-direction:column;align-items:center;gap:10px;border:0;background:none;cursor:pointer;color:var(--ink);font-size:14px;font-weight:500}
+.dir .ring{width:92px;height:92px;border-radius:50%;padding:4px;background:conic-gradient(var(--gold),#ff7a59,var(--accent),var(--gold))}
+.dir .ring div{width:100%;height:100%;border-radius:50%;background:var(--bg);display:grid;place-items:center;border:3px solid var(--bg)}
+.dir .ring b{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;font-family:var(--font-mono);font-size:20px;color:#0b1220}
+.notice{background:var(--cream);color:#1d2433;border-radius:var(--r);padding:20px 22px;display:flex;align-items:center;gap:16px;justify-content:space-between;flex-wrap:wrap}
+.notice b{font-size:18px}
+.notice p{color:#68718a;margin-top:2px}
+.course-row{display:flex;align-items:center;gap:16px;padding:12px 0;flex-wrap:wrap}
+.course-row + .course-row{border-top:1px solid var(--line)}
+.c-ico{width:80px;height:80px;border-radius:14px;display:grid;place-items:center;font-family:var(--font-mono);font-weight:700;font-size:22px;color:#0b1220;flex:none}
+.course-row .info{flex:1;min-width:200px}
+.course-row .info b{font-size:19px;text-transform:uppercase;display:block}
+.course-row .info span{color:var(--muted);font-size:15px}
+.next-box{display:flex;gap:12px;align-items:center;background:var(--panel-2);border-radius:12px;padding:14px 16px;border:0;cursor:pointer;text-align:left;min-width:260px;max-width:320px;color:var(--ink)}
+.next-box:hover{background:#2a3d5c}
+.next-box .t{font-weight:700;text-transform:uppercase;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.next-box small{color:var(--muted)}
+.next-box .ib{width:34px;height:34px;border-radius:9px;border:1px solid #47607f;display:grid;place-items:center;flex:none;color:var(--muted)}
+
+/* streak */
+.streak{border-radius:var(--r);overflow:hidden;background:var(--panel);border:1px solid #2c5a66}
+.streak-top{background:linear-gradient(135deg,#0d6e74,#0f8a80);padding:20px 22px;position:relative;min-height:190px}
+.streak-top h3{font-size:20px}
+.streak-top .big{display:flex;align-items:center;gap:10px;margin-top:22px}
+.streak-top .big b{font-size:56px;line-height:1;font-weight:800}
+.streak-top p{font-weight:700;line-height:1.3;max-width:20ch}
+.streak-top canvas{position:absolute;right:16px;bottom:14px}
+.streak-bot{padding:18px 20px 20px}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;text-align:center;font-size:14px;color:var(--muted)}
+.week .d{aspect-ratio:1;border-radius:10px;background:#2b3c5b;display:grid;place-items:center;margin-top:8px}
+.week .d.on{background:var(--gold);color:#3a2600}
+.week .d.today{background:transparent;border:2px solid var(--gold)}
+.week .d.future{background:transparent;border:1px solid #34476a}
+.goal{display:flex;justify-content:space-between;font-weight:600;font-size:17px;margin:18px 0 8px}
+.goal-bar{height:5px;background:#e9eef7;border-radius:99px;overflow:hidden}
+.goal-bar i{display:block;height:100%;background:var(--ok)}
+.pill-btn{margin-top:14px;width:100%;display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid #c9d3e3;border-radius:14px;background:transparent;cursor:pointer;font-weight:600}
+.pill-btn:hover{background:var(--panel-2)}
+.pill-btn .ck{width:24px;height:24px;border-radius:50%;border:1.5px solid #c9d3e3;display:grid;place-items:center}
+.pill-btn .ar{margin-left:auto}
+.task{display:flex;gap:12px;align-items:center;padding:12px;border-radius:12px;background:var(--panel-2);border:0;width:100%;text-align:left;cursor:pointer;color:var(--ink)}
+.task + .task{margin-top:8px}
+.task:hover{background:#2a3d5c}
+.task small{display:block;color:var(--muted)}
+.empty{color:var(--muted);text-align:center;padding:14px 0}
+
+/* ---------- lesson page ---------- */
+.cpanel{background:var(--panel);border-radius:var(--r);overflow:hidden}
+.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--panel);border-radius:var(--r);padding:8px;margin-bottom:20px}
+.tools button{border:0;background:transparent;border-radius:10px;padding:10px;cursor:pointer;display:grid;place-items:center;color:var(--muted)}
+.tools button svg{width:26px;height:26px}
+.tools button.on{background:var(--accent-soft);color:#5aaaff}
+.tools button:hover{color:var(--ink)}
+.c-search{padding:14px 16px;border-bottom:1px solid var(--line);position:relative}
+.c-search input{border:0;background:transparent;padding:6px 6px 6px 30px;width:100%}
+.c-search input:focus{outline:none}
+.c-search svg{position:absolute;left:18px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--muted)}
+.weeks{display:flex;align-items:stretch;border-bottom:1px solid var(--line);font-size:14px;font-weight:600}
+.weeks button{border:0;background:transparent;color:var(--muted);cursor:pointer;padding:13px 10px;position:relative;white-space:nowrap}
+.weeks button.on{color:#5aaaff}
+.weeks button.on::after{content:"";position:absolute;left:10px;right:10px;bottom:-1px;height:3px;border-radius:3px;background:var(--accent)}
+.weeks .all{border-right:1px solid var(--line);padding:13px 14px;color:var(--ink)}
+.c-filter{padding:16px}
+.c-filter select{appearance:none;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M0 0h12L6 8z' fill='%23eef3fb'/%3E%3C/svg%3E") no-repeat right 16px center;border:1px solid var(--line);border-radius:12px;padding:15px 40px 15px 18px;width:100%;cursor:pointer;font-weight:500}
+.c-filter select option{background:var(--panel)}
+.c-toggle{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.c-toggle button{border:0;border-radius:10px;padding:11px;cursor:pointer;background:#0d1524;font-weight:500;font-size:14px}
+.c-toggle button.on{background:var(--accent-soft);color:#5aaaff}
+.items{max-height:calc(100vh - 470px);min-height:240px;overflow-y:auto;padding-bottom:8px}
+.item{display:flex;align-items:center;gap:14px;padding:12px 18px;border:0;background:transparent;width:100%;text-align:left;cursor:pointer;color:var(--ink);border-left:3px solid transparent}
+.item:hover{background:var(--panel-2)}
+.item.cur{background:#163055;border-left-color:var(--accent)}
+.item .st{width:26px;height:26px;border-radius:50%;border:1.5px solid #4a5f80;display:grid;place-items:center;flex:none;color:var(--muted)}
+.item.done .st{background:var(--ok);border-color:var(--ok);color:#fff}
+.item .t{font-size:16px;font-weight:500;text-transform:uppercase}
+.item small{display:block;color:var(--muted);font-size:14px}
+.item .sc{margin-left:auto;background:var(--accent-soft);color:#5aaaff;border-radius:8px;padding:5px 9px;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
+.lesson-main{background:var(--panel);border-radius:var(--r);padding:22px 22px 24px}
+.lesson-main h1{font-size:28px;text-transform:uppercase;margin-bottom:18px}
+.poster{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:16/8.2;background:#0b1220;display:block;width:100%;border:0;cursor:pointer;padding:0;color:#fff;text-align:left}
+.poster canvas{position:absolute;inset:0;width:100%;height:100%}
+.poster .pt{position:absolute;left:28px;top:24px;right:28px;z-index:2}
+.poster .pt small{font-family:var(--font-display);letter-spacing:.08em;font-size:12px;opacity:.85}
+.poster .pt h2{font-size:clamp(22px,2.6vw,38px);font-weight:800;margin-top:8px;max-width:18ch}
+.poster pre{position:absolute;left:28px;bottom:22px;margin:0;font-family:var(--font-mono);font-size:13px;line-height:1.6;background:rgba(5,10,20,.65);border:1px solid rgba(255,255,255,.12);padding:12px 16px;border-radius:10px;z-index:2;max-width:calc(100% - 56px);overflow:hidden;white-space:pre}
+.poster .play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:96px;height:96px;border-radius:50%;background:#14799b;display:grid;place-items:center;z-index:3;box-shadow:0 10px 40px rgba(0,0,0,.4);transition:transform .2s}
+.poster:hover .play{transform:translate(-50%,-50%) scale(1.06)}
+.rate{display:flex;align-items:center;gap:12px;margin:18px 0 6px;color:#c3cde0;font-size:16px;flex-wrap:wrap}
+.stars{display:flex;gap:4px}
+.stars button{border:0;background:none;cursor:pointer;padding:2px;color:#e8edf6}
+.stars button.on{color:var(--gold)}
+.stars svg{width:22px;height:22px}
+.rate .avg{margin-left:auto;font-size:16px}
+.rate .avg b{font-weight:700}
+.desc h4{margin:16px 0 10px;font-size:16px;font-weight:500;color:#c3cde0;letter-spacing:.02em}
+.desc .topics{font-weight:800;text-transform:uppercase;line-height:1.7;font-size:15px}
+.desc .more{display:flex;justify-content:center;margin-top:10px}
+.tabs-card{background:var(--panel);border-radius:var(--r);overflow:hidden}
+.tabs{display:flex;justify-content:center;gap:30px;border-bottom:1px solid var(--line)}
+.tabs button{border:0;background:none;color:var(--muted);cursor:pointer;padding:16px 4px;font-weight:600;position:relative}
+.tabs button.on{color:#5aaaff}
+.tabs button.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;border-radius:3px;background:var(--accent)}
+.tab-body{padding:24px 28px 28px}
+.theory p{color:#d3dbea;max-width:70ch;font-size:16px}
+.theory p+p{margin-top:12px}
+.theory code{font-family:var(--font-mono);font-size:.88em;background:var(--panel-2);padding:2px 7px;border-radius:6px;color:#ffd166}
+.theory ul{padding-left:20px;margin:16px 0 0;color:#d3dbea}
+.theory li{margin:6px 0}
+.editor{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.ed-head{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--panel-2)}
+.ed-head .fn{font-family:var(--font-mono);font-size:13px;color:var(--muted);margin-right:auto}
+.code{width:100%;min-height:280px;border:0;background:#0b1220;color:#e6edf7;font-family:var(--font-mono);font-size:14px;line-height:1.65;padding:16px;resize:vertical;tab-size:4;white-space:pre;overflow:auto;display:block}
+.code:focus{outline:none}
+.console{border-top:1px solid var(--line);background:#070c16}
+.console .h{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:10px 14px 0}
+.console pre{margin:0;padding:8px 14px 14px;font-family:var(--font-mono);font-size:13.5px;white-space:pre-wrap;color:#7ff0ad;min-height:60px}
+.console pre.e{color:var(--bad)}
+.console iframe{width:100%;height:260px;border:0;background:#fff;display:block}
+.note{font-size:14px;color:#d6c08a;background:#2a2410;border-radius:10px;padding:10px 14px;margin-bottom:14px}
+.qblock + .qblock{margin-top:30px}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.qhead b{color:#2f95ff;font-size:20px;font-weight:700}
+.qhead .pts{border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-size:14px;background:#0d1524}
+.qtext{font-size:19px;margin:14px 0 16px}
+.opt{display:flex;align-items:center;gap:16px;width:100%;text-align:left;border:1px solid var(--line);background:transparent;border-radius:10px;padding:18px 20px;cursor:pointer;font-size:17px;color:var(--ink)}
+.opt + .opt{margin-top:10px}
+.opt:hover{border-color:#41587a}
+.opt .rd{width:20px;height:20px;border-radius:50%;border:1.5px solid #4a5f80;flex:none;display:grid;place-items:center}
+.opt.sel{border-color:var(--accent);background:#10294a}
+.opt.sel .rd{border-color:var(--accent);background:var(--accent);box-shadow:inset 0 0 0 4px #10294a}
+.opt.right{border-color:#2f8f55;background:#15402a}
+.opt.right .rd{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.wrong{border-color:#7a2a38;background:#3a1720}
+.opt.wrong .rd{background:var(--bad);border-color:var(--bad);color:#fff}
+.opt[disabled]{cursor:default}
+.opt .ot{font-family:var(--font-mono);font-size:16px}
+.q-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:26px;flex-wrap:wrap}
+.req{background:var(--panel);border-radius:var(--r);overflow:hidden}
+.req-in{padding:22px 20px 18px}
+.req h3{font-size:18px;margin-bottom:12px}
+.req .r{display:flex;gap:10px;align-items:center;font-size:17px;margin-top:12px;color:var(--muted)}
+.req .r.ok{color:var(--ink)}
+.req .r svg{width:18px;height:18px;flex:none}
+.req .r.ok svg{color:var(--ok)}
+.req .pb{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px;color:#5aaaff}
+.req .pb .bar{flex:1;height:7px}
+.req .grade{border-top:1px solid var(--line);padding:16px 20px}
+.grade-pill{display:inline-block;background:var(--ok-soft);color:#7ff0ad;padding:9px 14px;border-radius:8px;font-size:17px;font-weight:500}
+.grade-pill.none{background:var(--panel-2);color:var(--muted)}
+
+/* ---------- other views ---------- */
+.course-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px}
+.ccard{background:var(--panel);border-radius:var(--r);padding:20px;display:flex;flex-direction:column;gap:12px;text-align:left;border:1px solid transparent;cursor:pointer;color:var(--ink)}
+.ccard:hover{border-color:#3b5170}
+.ccard .top{display:flex;align-items:center;justify-content:space-between}
+.ccard .c-ico{width:56px;height:56px;font-size:16px}
+.ccard h3{font-size:19px}
+.ccard p{color:var(--muted);font-size:14.5px}
+.meta{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.stat{background:var(--panel);border-radius:14px;padding:16px 18px}
+.stat .v{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums}
+.stat .l{font-size:13px;color:var(--muted)}
+.lb-row{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px}
+.lb-row + .lb-row{margin-top:4px}
+.lb-row.me{background:var(--accent-soft)}
+.lb-row .pos{width:28px;text-align:center;font-weight:800;color:var(--muted)}
+.lb-row .pos.p1{color:var(--gold)}
+.lb-row .xp{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums}
+.quiz{max-width:760px;margin:0 auto;width:100%}
+.q-prog{display:flex;gap:6px;margin-bottom:18px}
+.q-prog i{flex:1;height:5px;border-radius:99px;background:var(--panel-2)}
+.q-prog i.on{background:var(--accent)}
+.q-prog i.ok{background:var(--ok)}
+.q-prog i.bad{background:var(--bad)}
+.ring{width:150px;height:150px;border-radius:50%;display:grid;place-items:center;margin:0 auto 14px}
+.ring div{width:118px;height:118px;border-radius:50%;background:var(--panel);display:grid;place-items:center;font-size:32px;font-weight:800}
+.chat{display:grid;grid-template-columns:230px 1fr;height:calc(100vh - 150px);min-height:500px;background:var(--panel);border-radius:var(--r);overflow:hidden}
+.rooms{border-right:1px solid var(--line);padding:12px;display:flex;flex-direction:column;gap:4px;overflow:auto}
+.rooms .h{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:6px 8px}
+.room{display:flex;gap:8px;padding:10px;border-radius:10px;border:0;background:transparent;cursor:pointer;text-align:left;color:var(--muted);width:100%}
+.room:hover,.room.on{background:var(--panel-2);color:var(--ink)}
+.room .hs{color:var(--accent);font-family:var(--font-mono)}
+.thread{display:flex;flex-direction:column;min-width:0}
+.thread-head{padding:14px 18px;border-bottom:1px solid var(--line)}
+.msgs{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:14px}
+.msg{display:flex;gap:10px;max-width:80%}
+.msg .avatar{width:32px;height:32px;font-size:12px}
+.msg .b{background:var(--panel-2);border-radius:4px 14px 14px 14px;padding:9px 13px}
+.msg .who{font-size:12.5px;font-weight:600;display:flex;gap:8px;align-items:baseline}
+.msg .who time{font-weight:400;color:var(--muted);font-size:11.5px}
+.msg .tx{white-space:pre-wrap;word-wrap:break-word}
+.msg.me{align-self:flex-end;flex-direction:row-reverse}
+.msg.me .b{background:#174275;border-radius:14px 4px 14px 14px}
+.msg.bot .b{background:#0f3540}
+.typing{font-size:13px;color:var(--muted);padding:0 18px 6px;min-height:22px}
+.composer{display:flex;gap:10px;padding:12px;border-top:1px solid var(--line)}
+.demo-note{font-size:12px;color:var(--muted);padding:0 16px 10px}
+.p-head{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.xpbar{height:8px;background:var(--panel-2);border-radius:99px;overflow:hidden;margin-top:8px;max-width:360px}
+.xpbar i{display:block;height:100%;background:var(--accent)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-grid .full{grid-column:1/-1}
+.swatches{display:flex;gap:8px}
+.swatches button{width:28px;height:28px;border-radius:50%;border:2px solid transparent;cursor:pointer}
+.swatches button.on{border-color:#fff}
+.ach{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.ach div{border-radius:12px;padding:14px;background:var(--panel-2);display:flex;flex-direction:column;gap:4px}
+.ach .ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:#2c3f5f;font-weight:800;color:var(--muted);margin-bottom:6px}
+.ach .on .ic{background:var(--gold);color:#3a2600}
+.ach div.off{opacity:.5}
+.ach span{font-size:12.5px;color:var(--muted)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.cert{position:relative;border-radius:14px;padding:26px;background:linear-gradient(135deg,#f9f4e8,#fffdf8);color:#1d2433;border:6px double #c9a24b;min-height:240px;display:flex;flex-direction:column;gap:6px}
+.cert.locked{background:var(--panel);color:var(--muted);border:2px dashed var(--line)}
+.cert .ct{font-family:var(--font-display);font-size:22px;letter-spacing:.12em;color:#8a6a1e}
+.cert.locked .ct{color:var(--muted)}
+.cert .nm{font-size:24px;font-weight:800;margin-top:10px}
+.cert .seal{position:absolute;right:22px;bottom:22px;width:64px;height:64px;border-radius:50%;background:#1e8bff;display:grid;place-items:center}
+.fb-item{background:var(--panel-2);border-radius:12px;padding:12px 14px}
+.fb-item + .fb-item{margin-top:8px}
+.note-row{display:flex;gap:12px;padding:14px;border-radius:12px;background:var(--panel-2);align-items:flex-start}
+.note-row + .note-row{margin-top:8px}
+.note-row .b{width:9px;height:9px;border-radius:50%;background:var(--accent);margin-top:7px;flex:none}
+.note-row.read .b{background:#3a4c6a}
+
+/* ---------- landing ---------- */
+.l-hero{max-width:1240px;margin:0 auto;padding:clamp(32px,6vw,72px) clamp(16px,4vw,40px) 30px;display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+.l-hero h1{font-size:clamp(32px,4.4vw,54px);font-weight:800;line-height:1.06;margin:16px 0}
+.l-hero h1 em{font-style:normal;color:#5aaaff}
+.l-hero .lead{font-size:18px;color:#c3cde0;max-width:56ch}
+.eyebrow{display:inline-block;font-size:12.5px;font-weight:700;letter-spacing:.1em;color:var(--gold);background:#3a2c0c;padding:6px 12px;border-radius:8px}
+.lab{display:flex;gap:22px;margin-top:28px;flex-wrap:wrap}
+.lab div{display:flex;flex-direction:column}
+.lab b{font-family:var(--font-display);font-size:30px;color:var(--gold);line-height:1}
+.lab span{font-size:13px;color:var(--muted);margin-top:6px}
+.l-sec{max-width:1240px;margin:0 auto;padding:24px clamp(16px,4vw,40px) 40px}
+.l-sec h2{font-size:24px;margin-bottom:18px}
+.feat{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.feat div{background:var(--panel);border-radius:var(--r);padding:20px}
+.feat b{display:block;margin:10px 0 6px;font-size:16px}
+.feat p{color:var(--muted);font-size:14px}
+.feat i{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--accent-soft);color:#5aaaff;font-style:normal}
+.l-foot{border-top:1px solid var(--line);padding:20px clamp(16px,4vw,40px);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;color:var(--muted);font-size:13px}
+
+/* ---------- modal, toast, fab ---------- */
+.modal{position:fixed;inset:0;background:rgba(5,9,18,.72);backdrop-filter:blur(6px);display:grid;place-items:center;z-index:80;padding:16px}
+.dialog{background:var(--panel);border-radius:20px;width:100%;max-width:450px;max-height:calc(100% - 20px);overflow:auto;padding:26px}
+.dialog .tabs2{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border-radius:12px;padding:4px;margin:18px 0}
+.dialog .tabs2 button{border:0;background:transparent;padding:10px;border-radius:9px;cursor:pointer;font-weight:600;color:var(--muted)}
+.dialog .tabs2 button.on{background:var(--accent);color:#fff}
+.dialog form{display:flex;flex-direction:column;gap:12px}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;color:var(--muted)}
+.check input{margin-top:3px;accent-color:var(--accent)}
+.x{float:right;border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:24px;line-height:1}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--panel-2);border:1px solid var(--line);padding:12px 18px;border-radius:12px;z-index:90;opacity:0;pointer-events:none;transition:all .25s;font-weight:500;max-width:calc(100% - 32px)}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.gold{background:#3a2c0c;border-color:#6b5218;color:var(--gold)}
+.fab{position:fixed;right:28px;bottom:28px;z-index:70;display:flex;align-items:center;gap:14px}
+.fab .tip{background:#0d1524;border:1px solid var(--line);padding:10px 14px;border-radius:12px;font-weight:500;font-size:14.5px;cursor:pointer}
+.fab .bot{width:84px;height:84px;border:0;background:none;cursor:pointer;padding:0;filter:drop-shadow(0 10px 20px rgba(0,0,0,.45));transition:transform .2s}
+.fab .bot:hover{transform:translateY(-3px)}
+.botpanel{position:fixed;right:28px;bottom:126px;width:360px;max-width:calc(100vw - 32px);height:480px;max-height:calc(100vh - 160px);background:var(--panel);border:1px solid var(--line);border-radius:18px;z-index:75;display:flex;flex-direction:column;box-shadow:0 30px 80px -20px #000;overflow:hidden}
+.botpanel .bh{display:flex;align-items:center;gap:10px;padding:14px 16px;background:linear-gradient(135deg,#0d6e74,#155e9c)}
+.botpanel .bh b{display:block}
+.botpanel .bh small{opacity:.85}
+.botpanel .msgs{padding:14px}
+.botpanel .quick{display:flex;gap:6px;flex-wrap:wrap;padding:0 12px 8px}
+.botpanel .quick button{border:1px solid var(--line);background:transparent;border-radius:99px;padding:5px 10px;font-size:12.5px;cursor:pointer;color:var(--muted)}
+
+/* ---------- responsive ---------- */
+@media (max-width:1380px){
+  .page.g3{grid-template-columns:280px minmax(0,1fr) 320px}
+  .page.learn{grid-template-columns:320px minmax(0,1fr) 300px}
+  .page.g2{grid-template-columns:280px minmax(0,1fr)}
+}
+@media (max-width:1180px){
+  .page.g3,.page.learn{grid-template-columns:280px minmax(0,1fr)}
+  .page.g3 > .col:last-child,.page.learn > .col:last-child{grid-column:2}
+  .sticky{position:static}
+  .banners{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .two{grid-template-columns:1fr}
+}
+@media (max-width:900px){
+  .burger{display:grid}
+  .page.g3,.page.g2,.page.learn{grid-template-columns:1fr}
+  .page.g3 > .col:last-child,.page.learn > .col:last-child{grid-column:auto}
+  .side{position:fixed;left:0;top:0;bottom:0;width:290px;z-index:85;border-radius:0;transform:translateX(-100%);transition:transform .25s;overflow-y:auto;padding-top:18px}
+  .side.open{transform:none}
+  .side-drawer-bg.open{display:block;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:84}
+  .items{max-height:none}
+  .l-hero{grid-template-columns:1fr}
+  .feat{grid-template-columns:1fr 1fr}
+  .chat{grid-template-columns:1fr}
+  .rooms{flex-direction:row;border-right:0;border-bottom:1px solid var(--line);overflow-x:auto}
+  .rooms .h{display:none}
+  .room{width:auto;flex:none}
+  .hdr-title span{display:none}
+  .hdr-title b{font-size:16px}
+  .fab .tip{display:none}
+  .fab{right:16px;bottom:16px}
+  .fab .bot{width:64px;height:64px}
+  .botpanel{right:16px;bottom:92px}
+}
+@media (max-width:560px){
+  .form-grid,.feat{grid-template-columns:1fr}
+  .tab-body{padding:18px 16px}
+  .lesson-main{padding:16px}
+  .lesson-main h1{font-size:22px}
+  .poster pre{display:none}
+  .msg{max-width:94%}
+  .hdr-right .seg{display:none}
+  .next-box{max-width:none;width:100%}
+}
+</style>
+</head>
+<body>
+
+<div id="landing" class="hidden"></div>
+
+<div id="app" class="hidden">
+  <header class="hdr">
+    <div class="hdr-in">
+      <button class="icon-btn burger" id="burger" aria-label="Menu"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <div id="hdrLeft" style="min-width:0"></div>
+      <div class="hdr-right">
+        <div class="seg" id="langSeg"></div>
+        <div style="position:relative">
+          <button class="icon-btn" id="bellBtn" aria-label="Notifications"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M6 9a6 6 0 1 1 12 0c0 6 2 7.5 2 7.5H4S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="dot hidden" id="bellDot"></span></button>
+          <div class="drop hidden" id="bellDrop"></div>
+        </div>
+        <div style="position:relative">
+          <button class="icon-btn" id="avBtn" aria-label="Account" style="width:48px;height:48px"></button>
+          <div class="drop hidden" id="avDrop" style="width:250px"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+  <div class="crumbbar hidden" id="crumbs"></div>
+  <div class="side-drawer-bg" id="drawerBg"></div>
+  <main class="page" id="page"></main>
+</div>
+
+<div class="fab hidden" id="fab">
+  <span class="tip" id="fabTip"></span>
+  <button class="bot" id="fabBtn" aria-label="Sigma Bot"></button>
+</div>
+<div class="botpanel hidden" id="botPanel" role="dialog" aria-label="Sigma Bot"></div>
+
+<div class="modal hidden" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* =====================================================================
+   SIGMA LAB — Learn And Build
+   Data lives in localStorage for now (Store / Auth / Chat below).
+   To connect a database (Supabase etc.), replace the bodies of
+   Auth.register / Auth.login / Auth.logout / Auth.save and Chat.load / Chat.post.
+   ===================================================================== */
+const mem = {};
+const Store = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : (k in mem ? mem[k] : d); }catch(e){ return k in mem ? mem[k] : d; } },
+  set(k, v){ mem[k] = v; try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} },
+  del(k){ delete mem[k]; try{ localStorage.removeItem(k); }catch(e){} }
+};
+
+/* ---------- i18n ---------- */
+let LANG = Store.get('sl_lang', 'kz');
+const I = {
+  m_home:{kz:'Басты бет',ru:'Главная'}, m_catalog:{kz:'Курстар каталогы',ru:'Каталог курсов'}, m_tests:{kz:'Мини-тесттер',ru:'Мини-тесты'},
+  m_chat:{kz:'Чат',ru:'Чат'}, m_rating:{kz:'Рейтинг',ru:'Рейтинг'}, m_certs:{kz:'Менің сертификаттарым',ru:'Мои сертификаты'},
+  m_notices:{kz:'Хабарландырулар',ru:'Уведомления'}, m_profile:{kz:'Профиль',ru:'Профиль'}, m_feedback:{kz:'Ұсыныс/Шағым қалдыру',ru:'Отзыв или жалоба'},
+  login:{kz:'Кіру',ru:'Войти'}, register:{kz:'Тіркелу',ru:'Регистрация'}, logout:{kz:'Шығу',ru:'Выйти'},
+  hero_title:{kz:'Бағдарламалауды <em>нөлден</em> үйрен және өз жобаңды жаса',ru:'Учись программировать <em>с нуля</em> и создавай свои проекты'},
+  hero_sub:{kz:'Python, C++ және HTML/CSS бойынша апталық сабақтар, браузердегі код редакторы, әр сабақтан кейін мини-тест, чат және Sigma Bot көмекшісі.',ru:'Уроки по неделям по Python, C++ и HTML/CSS, редактор кода в браузере, мини-тест после каждого урока, чат и помощник Sigma Bot.'},
+  cta_start:{kz:'Тегін бастау',ru:'Начать бесплатно'}, cta_demo:{kz:'Демо-аккаунтпен кіру',ru:'Войти в демо-аккаунт'},
+  lab_l:{kz:'Learn — үйрен',ru:'Learn — учись'}, lab_a:{kz:'And — және',ru:'And — и'}, lab_b:{kz:'Build — жаса',ru:'Build — создавай'},
+  sec_courses:{kz:'Курстар',ru:'Курсы'}, sec_features:{kz:'Платформада не бар',ru:'Что есть на платформе'},
+  f1t:{kz:'Апталық сабақтар',ru:'Уроки по неделям'}, f1d:{kz:'Теория, код редакторы және мини-тест бір бетте.',ru:'Теория, редактор кода и мини-тест на одной странице.'},
+  f2t:{kz:'Бағалар мен рейтинг',ru:'Оценки и рейтинг'}, f2d:{kz:'Әр сабаққа баға, XP және көшбасшылар кестесі.',ru:'Оценка за каждый урок, XP и таблица лидеров.'},
+  f3t:{kz:'Чат және Sigma Bot',ru:'Чат и Sigma Bot'}, f3d:{kz:'Тақырыптық бөлмелер және кез келген сәтте көмекші.',ru:'Тематические комнаты и помощник в любой момент.'},
+  f4t:{kz:'Сертификаттар',ru:'Сертификаты'}, f4d:{kz:'Курсты аяқтап, Sigma Lab сертификатын ал.',ru:'Заверши курс и получи сертификат Sigma Lab.'},
+  foot:{kz:'Sigma Lab — Learn And Build. Оқу платформасы.',ru:'Sigma Lab — Learn And Build. Учебная платформа.'},
+  b1_tag:{kz:'PYTHON · ЖАҢА КУРС',ru:'PYTHON · НОВЫЙ КУРС'}, b1_chip:{kz:'5 САБАҚ',ru:'5 УРОКОВ'}, b1:{kz:'Python-ды нөлден бастап үйрен',ru:'Изучи Python с самого нуля'},
+  b2_tag:{kz:'C++ · ОЛИМПИАДА',ru:'C++ · ОЛИМПИАДЫ'}, b2:{kz:'Алгоритмдерге алғашқы қадам',ru:'Первый шаг к алгоритмам'}, b_go:{kz:'Курсқа өту',ru:'Перейти к курсу'},
+  dirs:{kz:'Бағыттар',ru:'Направления'}, d_bot:{kz:'Sigma Bot',ru:'Sigma Bot'},
+  n1_t:{kz:'Профиліңіз толық емес',ru:'Профиль не заполнен'}, n1_s:{kz:'Топты көрсетіңіз: курстастар сізді рейтингтен табады.',ru:'Укажите группу, чтобы однокурсники нашли вас в рейтинге.'}, n1_b:{kz:'Профильді толтыру',ru:'Заполнить профиль'},
+  n2_t:{kz:'Сертификат алу оңай',ru:'Получить сертификат просто'}, n2_s:{kz:'Курстың барлық сабағын өтіп, қорытынды тестті 4/5-тен жоғары тапсырыңыз.',ru:'Пройдите все уроки курса и сдайте итоговый тест от 4/5.'}, n2_b:{kz:'Сертификаттарым',ru:'Мои сертификаты'},
+  my_courses:{kz:'Менің курстарым',ru:'Мои курсы'}, lessons_w:{kz:'сабақ',ru:'уроков'}, weeks_w:{kz:'апта',ru:'недели'}, lesson_w:{kz:'Сабақ',ru:'Урок'},
+  streak_t:{kz:'Менің сериям',ru:'Моя серия'}, streak_s:{kz:'күн қатарынан<br>Серияңды үзбе!',ru:'дней подряд<br>Не прерывай серию!'},
+  goal:{kz:'Бүгінгі мақсат',ru:'Цель на сегодня'}, topic_test:{kz:'Тақырыптық тест',ru:'Тематический тест'},
+  tasks:{kz:'Тапсырмалар',ru:'Задания'}, all_tasks:{kz:'Барлық тапсырмалар',ru:'Все задания'}, no_tasks:{kz:'Бүгінге тапсырма жоқ',ru:'На сегодня заданий нет'},
+  wk:{kz:'{n} АПТА',ru:'{n} НЕД.'}, all_wk:{kz:'Барлығы',ru:'Все'},
+  search:{kz:'Іздеу',ru:'Поиск'}, f_all:{kz:'Барлық тапсырмалар',ru:'Все задания'}, f_todo:{kz:'Аяқталмаған',ru:'Не пройдено'}, f_done:{kz:'Аяқталған',ru:'Пройдено'},
+  s_all:{kz:'Барлығы',ru:'Все'}, s_rated:{kz:'Тек бағаланған',ru:'Только с оценкой'},
+  n_lesson:{kz:'{n} САБАҚ',ru:'УРОК {n}'}, final:{kz:'ҚОРЫТЫНДЫ ТЕСТ',ru:'ИТОГОВЫЙ ТЕСТ'}, it_lesson:{kz:'Сабақ',ru:'Урок'}, it_test:{kz:'Тест · 5 сұрақ',ru:'Тест · 5 вопросов'}, min:{kz:'мин.',ru:'мин.'},
+  rate:{kz:'САБАҚТЫ БАҒАЛАУ:',ru:'ОЦЕНИТЕ УРОК:'}, votes:{kz:'баға',ru:'оценок'}, rated:{kz:'Бағаңыз сақталды',ru:'Оценка сохранена'},
+  desc:{kz:'СИПАТТАМА ЖӘНЕ НҰСҚАУЛАР',ru:'ОПИСАНИЕ И ИНСТРУКЦИИ'}, topics:{kz:'САБАҚТА ҚАМТЫЛҒАН ТАҚЫРЫПТАР:',ru:'ТЕМЫ УРОКА:'},
+  instr:{kz:'Теорияны оқып, кодты іске қосыңыз, содан кейін мини-тест тапсырыңыз. Үш талап орындалса, сабақ аяқталады (+20 XP).',ru:'Прочитайте теорию, запустите код и сдайте мини-тест. Когда все три требования выполнены, урок засчитывается (+20 XP).'},
+  show:{kz:'Көрсету',ru:'Показать'}, hide:{kz:'Жасыру',ru:'Скрыть'},
+  t_theory:{kz:'Теория',ru:'Теория'}, t_code:{kz:'Код редакторы',ru:'Редактор кода'}, t_test:{kz:'Мини-тест',ru:'Мини-тест'},
+  q_n:{kz:'{n}-Сұрақ',ru:'Вопрос {n}'}, pts:{kz:'Балл',ru:'Балл'},
+  submit:{kz:'Жауаптарды жіберу',ru:'Отправить ответы'}, retry:{kz:'Қайта тапсыру',ru:'Пройти заново'}, answer_all:{kz:'Барлық сұраққа жауап беріңіз',ru:'Ответьте на все вопросы'},
+  your_res:{kz:'Нәтиже: {s}/{n}',ru:'Результат: {s}/{n}'},
+  req:{kz:'Сабақтың талаптары:',ru:'Требования урока:'}, req_read:{kz:'Теорияны оқу',ru:'Прочитать теорию'}, req_run:{kz:'Кодты іске қосу',ru:'Запустить код'},
+  req_run_cpp:{kz:'Нәтижені тексеру',ru:'Проверить вывод'}, req_test:{kz:'Мини-тест тапсыру',ru:'Сдать мини-тест'}, grade:{kz:'Баға',ru:'Оценка'}, no_grade:{kz:'Баға: әлі жоқ',ru:'Оценка: пока нет'},
+  next_l:{kz:'Келесі сабақ',ru:'Следующий урок'}, prev_l:{kz:'Алдыңғы',ru:'Назад'}, fav:{kz:'Таңдаулыға қосу',ru:'В избранное'}, fav_on:{kz:'Таңдаулыда',ru:'В избранном'},
+  run:{kz:'Іске қосу',ru:'Запустить'}, reset:{kz:'Қалпына келтіру',ru:'Сбросить'}, output:{kz:'Нәтиже',ru:'Вывод'}, preview:{kz:'Алдын ала қарау',ru:'Предпросмотр'},
+  expected:{kz:'Күтілетін нәтиже',ru:'Ожидаемый вывод'}, show_out:{kz:'Нәтижені көрсету',ru:'Показать вывод'},
+  cpp_note:{kz:'C++ браузерде компиляцияланбайды. Кодты оқып, «Нәтижені көрсету» арқылы өзіңді тексер. Өз компьютеріңде g++ немесе Visual Studio-да іске қос.',ru:'C++ не компилируется в браузере. Прочитай код и проверь себя кнопкой «Показать вывод». У себя запускай в g++ или Visual Studio.'},
+  py_loading:{kz:'Python жүктелуде (алғашқы рет ~10 сек)…',ru:'Загружаем Python (первый раз ~10 сек)…'}, py_fail:{kz:'Python-ды жүктеу мүмкін болмады. Интернетті тексеріп, қайта көр.',ru:'Не удалось загрузить Python. Проверь интернет и попробуй снова.'},
+  no_output:{kz:'(бос нәтиже)',ru:'(пустой вывод)'}, run_hint:{kz:'Ctrl+Enter — іске қосу',ru:'Ctrl+Enter — запуск'},
+  lesson_done:{kz:'Сабақ аяқталды · +20 XP',ru:'Урок пройден · +20 XP'},
+  tb_lessons:{kz:'Сабақтар',ru:'Уроки'}, tb_stats:{kz:'Статистика',ru:'Статистика'}, tb_fav:{kz:'Таңдаулылар',ru:'Избранное'}, tb_people:{kz:'Курстастар',ru:'Однокурсники'},
+  no_fav:{kz:'Таңдаулы сабақ жоқ. Сабақ бетіндегі жұлдызшаны басыңыз.',ru:'Нет избранных уроков. Нажмите звёздочку на странице урока.'},
+  st_done:{kz:'Өтілген сабақ',ru:'Пройдено уроков'}, st_avg:{kz:'Мини-тест орташа',ru:'Средний мини-тест'}, st_final:{kz:'Қорытынды тест',ru:'Итоговый тест'},
+  st_xp:{kz:'Жалпы XP',ru:'Всего XP'}, st_streak:{kz:'Күн қатарынан',ru:'Дней подряд'}, st_lessons:{kz:'Өтілген сабақ',ru:'Пройдено уроков'}, st_tests:{kz:'Тапсырылған тест',ru:'Пройдено тестов'},
+  level:{kz:'Деңгей',ru:'Уровень'}, open:{kz:'Ашу',ru:'Открыть'}, start:{kz:'Бастау',ru:'Начать'}, continue:{kz:'Жалғастыру',ru:'Продолжить'}, done:{kz:'Өтілді',ru:'Пройдено'},
+  beginner:{kz:'Бастауыш',ru:'Начальный'}, not_taken:{kz:'Әлі тапсырылмаған',ru:'Ещё не пройден'}, best:{kz:'Үздік',ru:'Лучший'},
+  tests_sub:{kz:'Қорытынды тест — 5 сұрақ. Үздік нәтижені жақсартқанда әр дұрыс жауап +10 XP береді.',ru:'Итоговый тест — 5 вопросов. Каждый верный ответ сверх лучшего результата даёт +10 XP.'},
+  take_test:{kz:'Тестті бастау',ru:'Начать тест'}, retake:{kz:'Қайта тапсыру',ru:'Пройти снова'},
+  q_of:{kz:'Сұрақ {i} / {n}',ru:'Вопрос {i} из {n}'}, check:{kz:'Тексеру',ru:'Проверить'}, right:{kz:'Дұрыс!',ru:'Верно!'}, wrong:{kz:'Қате.',ru:'Неверно.'},
+  next:{kz:'Келесі',ru:'Далее'}, finish:{kz:'Нәтижені көру',ru:'Смотреть результат'}, result:{kz:'Нәтиже',ru:'Результат'}, to_tests:{kz:'Тесттерге оралу',ru:'К тестам'},
+  xp_got:{kz:'+{x} XP алдың',ru:'Получено +{x} XP'}, res_great:{kz:'Керемет! Тақырыпты жақсы меңгергенсің.',ru:'Отлично! Тема освоена.'},
+  res_ok:{kz:'Жақсы! Қате кеткен сабақтарды қайталап шық.',ru:'Хорошо! Повтори уроки, где были ошибки.'}, res_low:{kz:'Сабақтарды қайта қарап, тестті тағы тапсыр.',ru:'Пересмотри уроки и пройди тест ещё раз.'},
+  rooms:{kz:'Бөлмелер',ru:'Комнаты'}, chat_ph:{kz:'Хабарлама жазыңыз…',ru:'Напишите сообщение…'}, send:{kz:'Жіберу',ru:'Отправить'},
+  typing:{kz:'Sigma Bot жазып жатыр…',ru:'Sigma Bot печатает…'},
+  chat_note:{kz:'Демо-режим: хабарламалар әзірге осы браузерде сақталады. Дерекқор қосылғанда барлығына көрінеді.',ru:'Демо-режим: сообщения пока хранятся в этом браузере. После подключения базы их увидят все.'},
+  room_general:{kz:'жалпы',ru:'общий'}, room_python:{kz:'python',ru:'python'}, room_cpp:{kz:'cpp',ru:'cpp'}, room_web:{kz:'html-css',ru:'html-css'},
+  room_general_d:{kz:'Жалпы сұрақтар мен жаңалықтар',ru:'Общие вопросы и новости'}, room_python_d:{kz:'Python бойынша сұрақтар',ru:'Вопросы по Python'},
+  room_cpp_d:{kz:'C++ бойынша сұрақтар',ru:'Вопросы по C++'}, room_web_d:{kz:'HTML және CSS',ru:'HTML и CSS'},
+  bot_hi:{kz:'Қалай көмектесейін?',ru:'Чем помочь?'}, bot_sub:{kz:'Sigma Lab көмекшісі',ru:'Помощник Sigma Lab'},
+  bot_greet:{kz:'Сәлем! Мен Sigma Bot. Python, C++, HTML/CSS немесе платформа туралы сұра.',ru:'Привет! Я Sigma Bot. Спрашивай про Python, C++, HTML/CSS или платформу.'},
+  bq1:{kz:'Python-да циклдар',ru:'Циклы в Python'}, bq2:{kz:'Сертификат қалай алам?',ru:'Как получить сертификат?'}, bq3:{kz:'Flexbox ортаға қою',ru:'Flexbox по центру'},
+  name:{kz:'Аты-жөні',ru:'Имя и фамилия'}, email:{kz:'Email',ru:'Email'}, password:{kz:'Құпиясөз',ru:'Пароль'}, group:{kz:'Топ (міндетті емес)',ru:'Группа (необязательно)'},
+  group_s:{kz:'Топ',ru:'Группа'}, bio:{kz:'Өзім туралы',ru:'О себе'}, first_course:{kz:'Қай курстан бастайсыз?',ru:'С какого курса начнёте?'},
+  agree:{kz:'Платформа ережелерімен және деректерді өңдеумен келісемін',ru:'Согласен с правилами платформы и обработкой данных'},
+  have_acc:{kz:'Аккаунтың бар ма?',ru:'Уже есть аккаунт?'}, no_acc:{kz:'Аккаунт жоқ па?',ru:'Нет аккаунта?'},
+  auth_title_login:{kz:'Sigma Lab-қа кіру',ru:'Вход в Sigma Lab'}, auth_title_reg:{kz:'Аккаунт ашу',ru:'Создать аккаунт'}, auth_sub:{kz:'Learn And Build — үйрен және жаса',ru:'Learn And Build — учись и создавай'},
+  err_name:{kz:'Атыңызды енгізіңіз (кемінде 2 әріп)',ru:'Введите имя (минимум 2 буквы)'}, err_email:{kz:'Email дұрыс емес',ru:'Некорректный email'},
+  err_pass:{kz:'Құпиясөз кемінде 6 таңбадан тұруы керек',ru:'Пароль должен быть не короче 6 символов'},
+  err_exists:{kz:'Бұл email тіркелген. «Кіру» бөлімін қолданыңыз.',ru:'Этот email уже зарегистрирован. Воспользуйтесь входом.'},
+  err_login:{kz:'Email немесе құпиясөз қате',ru:'Неверный email или пароль'}, err_agree:{kz:'Ережелермен келісу қажет',ru:'Нужно согласиться с правилами'},
+  hello_new:{kz:'Тіркелу сәтті! Алғашқы сабақтан баста.',ru:'Регистрация прошла успешно! Начни с первого урока.'}, hello_back:{kz:'Қайта қош келдің!',ru:'Рады видеть снова!'},
+  need_login:{kz:'Алдымен кіріңіз немесе тіркеліңіз',ru:'Сначала войдите или зарегистрируйтесь'},
+  member_since:{kz:'Тіркелген күні',ru:'Дата регистрации'}, edit_profile:{kz:'Профильді өңдеу',ru:'Редактировать профиль'}, save:{kz:'Сақтау',ru:'Сохранить'},
+  saved:{kz:'Профиль сақталды',ru:'Профиль сохранён'}, avatar_color:{kz:'Аватар түсі',ru:'Цвет аватара'}, ach:{kz:'Жетістіктер',ru:'Достижения'},
+  course_prog:{kz:'Курстар бойынша прогресс',ru:'Прогресс по курсам'}, ui_lang:{kz:'Интерфейс тілі',ru:'Язык интерфейса'}, account:{kz:'Аккаунт',ru:'Аккаунт'},
+  reset_prog:{kz:'Прогресті тазалау',ru:'Сбросить прогресс'}, reset_sure:{kz:'Иә, барлығын тазалау',ru:'Да, сбросить всё'}, cancel:{kz:'Болдырмау',ru:'Отмена'}, reset_done:{kz:'Прогресс тазаланды',ru:'Прогресс сброшен'},
+  db_note:{kz:'Деректер әзірге осы браузерде сақталады. Дерекқор кейін қосылады.',ru:'Данные пока хранятся в этом браузере. База данных будет подключена позже.'},
+  new_ach:{kz:'Жаңа жетістік: {a}',ru:'Новое достижение: {a}'},
+  rating_t:{kz:'Студенттер рейтингі',ru:'Рейтинг студентов'}, rating_s:{kz:'XP сабақтар, тесттер және белсенділік үшін беріледі.',ru:'XP начисляется за уроки, тесты и активность.'},
+  cert_t:{kz:'СЕРТИФИКАТ',ru:'СЕРТИФИКАТ'}, cert_line:{kz:'курсын сәтті аяқтады',ru:'успешно завершил(а) курс'},
+  cert_lock:{kz:'Шарт: барлық сабақ + қорытынды тест 4/5 және жоғары',ru:'Условие: все уроки + итоговый тест от 4/5'}, cert_date:{kz:'Берілген күні',ru:'Дата выдачи'}, cert_no:{kz:'№',ru:'№'},
+  fb_t:{kz:'Ұсыныс немесе шағым қалдыру',ru:'Оставить предложение или жалобу'}, fb_type:{kz:'Түрі',ru:'Тип'}, fb_idea:{kz:'Ұсыныс',ru:'Предложение'}, fb_bug:{kz:'Шағым',ru:'Жалоба'}, fb_q:{kz:'Сұрақ',ru:'Вопрос'},
+  fb_text:{kz:'Мәтін',ru:'Текст'}, fb_ph:{kz:'Не жақсарту керек? Қай сабақта қате бар?',ru:'Что улучшить? В каком уроке ошибка?'}, fb_sent:{kz:'Рахмет! Хабарламаңыз жіберілді.',ru:'Спасибо! Сообщение отправлено.'},
+  fb_hist:{kz:'Жіберілгендер',ru:'Отправленные'}, fb_empty:{kz:'Әзірге хабарлама жоқ',ru:'Пока нет сообщений'}, fb_err:{kz:'Кемінде 10 таңба жазыңыз',ru:'Напишите минимум 10 символов'},
+  fb_status:{kz:'Қаралуда',ru:'На рассмотрении'},
+  mark_read:{kz:'Барлығын оқылды деу',ru:'Прочитать все'}, no_notes:{kz:'Хабарландыру жоқ',ru:'Уведомлений нет'},
+  prof:{kz:'Профиль',ru:'Профиль'},
+  bot_offline:{kz:'(Sigma Bot серверіне қосылу мүмкін болмады, жергілікті жауап көрсетілді.)',ru:'(Не удалось подключиться к серверу Sigma Bot, показан локальный ответ.)'},
+  bot_set:{kz:'Sigma Bot (n8n)',ru:'Sigma Bot (n8n)'}, bot_url:{kz:'n8n webhook URL (Production URL)',ru:'n8n webhook URL (Production URL)'},
+  bot_url_note:{kz:'Бос болса, бот жергілікті дайын жауаптармен жұмыс істейді.',ru:'Если пусто, бот отвечает локальными готовыми ответами.'},
+  bot_test:{kz:'Тексеру',ru:'Проверить'}, bot_ok:{kz:'Байланыс бар: ',ru:'Соединение есть: '}, bot_fail:{kz:'Жауап жоқ. URL-ді, workflow белсенді екенін және CORS-ты тексеріңіз.',ru:'Нет ответа. Проверьте URL, что workflow активен, и CORS.'},
+  bot_ai:{kz:'ЖИ көмекшісі · n8n',ru:'ИИ-помощник · n8n'}
+};
+function t(k, v){ let s = I[k] ? I[k][LANG] : k; if (v) for (const x in v) s = s.replace('{'+x+'}', v[x]); return s; }
+function tx(o){ return (o && typeof o === 'object') ? (o[LANG] ?? o.kz) : o; }
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* ---------- courses & lessons ---------- */
+const COURSES = [
+  { id:'py', badge:'Py', color:'#4cc3f0', file:'main.py', lang:'python',
+    title:{kz:'Python негіздері',ru:'Основы Python'},
+    desc:{kz:'Айнымалылар, шарттар, циклдар және функциялар. Бағдарламалауды бастауға ең жақсы тіл.',ru:'Переменные, условия, циклы и функции. Лучший язык, чтобы начать программировать.'},
+    lessons:[
+      { id:'py1', min:8, title:{kz:'Кіріспе және print()',ru:'Введение и print()'},
+        theory:{kz:['Python — оқуға жеңіл әрі қуатты тіл. Оны веб-әзірлеуде, деректерді талдауда және жасанды интеллектте қолданады.','Экранға мәтін шығару үшін <code>print()</code> функциясы қолданылады. Мәтін тырнақшаға алынады, ал сандармен бірден есептеуге болады.'],
+                ru:['Python — простой для чтения и мощный язык. Его используют в веб-разработке, анализе данных и искусственном интеллекте.','Чтобы вывести текст на экран, используется функция <code>print()</code>. Текст пишут в кавычках, а с числами можно сразу считать.']},
+        keys:{kz:['Мәтін: "..." немесе \'...\'','print() бірнеше мәнді үтір арқылы қабылдайды','# — түсініктеме (комментарий)'],ru:['Текст: "..." или \'...\'','print() принимает несколько значений через запятую','# — комментарий']},
+        code:'# Алғашқы бағдарлама / Первая программа\nprint("Сәлем, Sigma Lab!")\nprint("Привет, Sigma Lab!")\nprint("2 + 3 * 4 =", 2 + 3 * 4)\n' },
+      { id:'py2', min:10, title:{kz:'Айнымалылар мен типтер',ru:'Переменные и типы'},
+        theory:{kz:['Айнымалы — мәнді сақтайтын атау. Python типті өзі анықтайды, оны алдын ала жазудың қажеті жоқ.','Негізгі типтер: <code>int</code> — бүтін сан, <code>float</code> — бөлшек сан, <code>str</code> — мәтін, <code>bool</code> — True/False. Типті <code>type()</code> көрсетеді.'],
+                ru:['Переменная — это имя, которое хранит значение. Python сам определяет тип, заранее его писать не нужно.','Основные типы: <code>int</code> — целое число, <code>float</code> — дробное, <code>str</code> — строка, <code>bool</code> — True/False. Тип показывает <code>type()</code>.']},
+        keys:{kz:['= — меншіктеу операторы','Айнымалы аты цифрдан басталмайды','int("5") — мәтінді санға айналдырады'],ru:['= — оператор присваивания','Имя переменной не начинается с цифры','int("5") — превращает строку в число']},
+        code:'name = "Алуа"\nage = 17\nheight = 1.68\nis_student = True\n\nprint(name, age)\nprint(type(height), type(is_student))\nprint("Келесі жылы / В следующем году:", age + 1)\n' },
+      { id:'py3', min:12, title:{kz:'Шарттар: if / elif / else',ru:'Условия: if / elif / else'},
+        theory:{kz:['Шарт бағдарламаға шешім қабылдауға мүмкіндік береді. Егер шарт ақиқат болса, шегіністегі блок орындалады.','Python-да блоктар 4 бос орынмен (шегініспен) белгіленеді. Салыстыру операторлары: <code>==</code>, <code>!=</code>, <code>&gt;</code>, <code>&lt;</code>, <code>&gt;=</code>, <code>&lt;=</code>.'],
+                ru:['Условие позволяет программе принимать решения. Если условие истинно, выполняется блок с отступом.','В Python блоки задаются отступом в 4 пробела. Операторы сравнения: <code>==</code>, <code>!=</code>, <code>&gt;</code>, <code>&lt;</code>, <code>&gt;=</code>, <code>&lt;=</code>.']},
+        keys:{kz:['if-тен кейін қос нүкте (:) міндетті','and, or, not — логикалық операторлар','= меншіктеу, == салыстыру'],ru:['После if обязательно двоеточие (:)','and, or, not — логические операторы','= присваивание, == сравнение']},
+        code:'score = 85\n\nif score >= 90:\n    print("Өте жақсы / Отлично")\nelif score >= 70:\n    print("Жақсы / Хорошо")\nelse:\n    print("Тағы жаттығу керек / Нужно потренироваться")\n' },
+      { id:'py4', min:12, title:{kz:'Циклдар: for және while',ru:'Циклы: for и while'},
+        theory:{kz:['Цикл бір әрекетті бірнеше рет қайталайды. <code>for</code> тізбек бойынша жүреді, ал <code>while</code> шарт ақиқат болғанша қайталайды.','<code>range(1, 6)</code> 1-ден 5-ке дейінгі сандарды береді: соңғы шекара кірмейді.'],
+                ru:['Цикл повторяет действие несколько раз. <code>for</code> проходит по последовательности, а <code>while</code> повторяет, пока условие истинно.','<code>range(1, 6)</code> даёт числа от 1 до 5: правая граница не включается.']},
+        keys:{kz:['break — циклды тоқтатады','continue — келесі қадамға өтеді','while-да шарт өзгеруі керек, әйтпесе цикл шексіз'],ru:['break — прерывает цикл','continue — переходит к следующему шагу','В while условие должно меняться, иначе цикл бесконечный']},
+        code:'for i in range(1, 6):\n    print(i, "->", i * i)\n\nn = 3\nwhile n > 0:\n    print("countdown:", n)\n    n -= 1\nprint("Start!")\n' },
+      { id:'py5', min:14, title:{kz:'Функциялар',ru:'Функции'},
+        theory:{kz:['Функция — қайта қолдануға болатын код бөлігі. Ол <code>def</code> кілт сөзімен жарияланады және <code>return</code> арқылы мән қайтарады.','Параметрлерге әдепкі мән беруге болады. f-жолдар <code>f"...{x}..."</code> мәтінге айнымалыны қоюға ыңғайлы.'],
+                ru:['Функция — это повторно используемый кусок кода. Она объявляется словом <code>def</code> и возвращает значение через <code>return</code>.','Параметрам можно задать значения по умолчанию. f-строки <code>f"...{x}..."</code> удобно подставляют переменные в текст.']},
+        keys:{kz:['def атауы(параметрлер):','return болмаса, функция None қайтарады','Бір функция — бір міндет'],ru:['def имя(параметры):','Без return функция возвращает None','Одна функция — одна задача']},
+        code:'def greet(name, lang="kz"):\n    if lang == "kz":\n        return f"Сәлем, {name}!"\n    return f"Привет, {name}!"\n\ndef area(w, h):\n    return w * h\n\nprint(greet("Данияр"))\nprint(greet("Аня", "ru"))\nprint("Ауданы / Площадь:", area(4, 5))\n' }
+    ]},
+  { id:'cpp', badge:'C++', color:'#8fa6ff', file:'main.cpp', lang:'cpp',
+    title:{kz:'C++ негіздері',ru:'Основы C++'},
+    desc:{kz:'Компиляцияланатын жылдам тіл: типтер, циклдар, функциялар және vector. Олимпиада мен ойындарға негіз.',ru:'Быстрый компилируемый язык: типы, циклы, функции и vector. Основа для олимпиад и игр.'},
+    lessons:[
+      { id:'cpp1', min:10, title:{kz:'Алғашқы бағдарлама',ru:'Первая программа'},
+        theory:{kz:['C++ — жылдам, компиляцияланатын тіл. Онымен ойындар, операциялық жүйелер және олимпиадалық есептер жазылады.','Бағдарлама <code>main()</code> функциясынан басталады. <code>cout</code> экранға шығарады, әр нұсқау нүктелі үтірмен <code>;</code> аяқталады.'],
+                ru:['C++ — быстрый компилируемый язык. На нём пишут игры, операционные системы и олимпиадные задачи.','Программа начинается с функции <code>main()</code>. <code>cout</code> выводит на экран, каждая инструкция заканчивается точкой с запятой <code>;</code>.']},
+        keys:{kz:['#include <iostream> — енгізу/шығару кітапханасы','endl — жаңа жол','return 0 — бағдарлама сәтті аяқталды'],ru:['#include <iostream> — библиотека ввода/вывода','endl — новая строка','return 0 — программа завершилась успешно']},
+        code:'#include <iostream>\nusing namespace std;\n\nint main() {\n    cout << "Hello, Sigma Lab!" << endl;\n    cout << 2 + 3 * 4 << endl;\n    return 0;\n}\n', out:'Hello, Sigma Lab!\n14' },
+      { id:'cpp2', min:12, title:{kz:'Айнымалылар және типтер',ru:'Переменные и типы'},
+        theory:{kz:['C++-та айнымалының типін міндетті түрде жазамыз: <code>int</code>, <code>double</code>, <code>char</code>, <code>bool</code>, <code>string</code>.','Назар аудар: екі бүтін санды бөлсек, нәтиже де бүтін болады. <code>7 / 2</code> = 3, ал <code>7.0 / 2</code> = 3.5.'],
+                ru:['В C++ тип переменной указывается обязательно: <code>int</code>, <code>double</code>, <code>char</code>, <code>bool</code>, <code>string</code>.','Внимание: при делении двух целых результат тоже целый. <code>7 / 2</code> = 3, а <code>7.0 / 2</code> = 3.5.']},
+        keys:{kz:['string үшін #include <string>','cin >> x — пернетақтадан оқу','Айнымалыны жариялағанда бастапқы мән бер'],ru:['Для string нужен #include <string>','cin >> x — чтение с клавиатуры','Задавай начальное значение при объявлении']},
+        code:'#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    string name = "Aruzhan";\n    int age = 17;\n    double gpa = 3.75;\n\n    cout << name << ", " << age << ", " << gpa << endl;\n    cout << 7 / 2 << " " << 7.0 / 2 << endl;\n    return 0;\n}\n', out:'Aruzhan, 17, 3.75\n3 3.5' },
+      { id:'cpp3', min:14, title:{kz:'Шарттар мен циклдар',ru:'Условия и циклы'},
+        theory:{kz:['<code>if / else</code> шартты тексереді, ал <code>for</code> циклі үш бөліктен тұрады: бастау, шарт, қадам.','<code>%</code> операторы бөлудің қалдығын береді: санның жұп не тақ екенін тексеруге ыңғайлы.'],
+                ru:['<code>if / else</code> проверяет условие, а цикл <code>for</code> состоит из трёх частей: начало, условие, шаг.','Оператор <code>%</code> даёт остаток от деления: удобно проверять чётность числа.']},
+        keys:{kz:['for (int i = 0; i < n; i++)','Блокты { } жақшаларымен қорша','&& — және, || — немесе'],ru:['for (int i = 0; i < n; i++)','Оборачивай блок в { }','&& — и, || — или']},
+        code:'#include <iostream>\nusing namespace std;\n\nint main() {\n    for (int i = 1; i <= 5; i++) {\n        if (i % 2 == 0)\n            cout << i << " - even" << endl;\n        else\n            cout << i << " - odd" << endl;\n    }\n    return 0;\n}\n', out:'1 - odd\n2 - even\n3 - odd\n4 - even\n5 - odd' },
+      { id:'cpp4', min:14, title:{kz:'Функциялар',ru:'Функции'},
+        theory:{kz:['C++ функциясында қайтарылатын тип, атау және параметрлер жазылады: <code>int sum(int a, int b)</code>.','Функция өзін-өзі шақыра алады (рекурсия). Мысалы, факториал: 5! = 5·4·3·2·1 = 120.'],
+                ru:['В функции C++ указывается тип результата, имя и параметры: <code>int sum(int a, int b)</code>.','Функция может вызывать сама себя (рекурсия). Например, факториал: 5! = 5·4·3·2·1 = 120.']},
+        keys:{kz:['void — ештеңе қайтармайды','Функцияны main()-нан бұрын жарияла','Рекурсияда тоқтау шарты міндетті'],ru:['void — ничего не возвращает','Объявляй функцию до main()','В рекурсии обязательно условие остановки']},
+        code:'#include <iostream>\nusing namespace std;\n\nint sum(int a, int b) {\n    return a + b;\n}\n\nint factorial(int n) {\n    if (n <= 1) return 1;\n    return n * factorial(n - 1);\n}\n\nint main() {\n    cout << sum(3, 4) << endl;\n    cout << factorial(5) << endl;\n    return 0;\n}\n', out:'7\n120' },
+      { id:'cpp5', min:15, title:{kz:'Массивтер және vector',ru:'Массивы и vector'},
+        theory:{kz:['<code>vector</code> — өлшемі өзгеретін массив. <code>push_back()</code> соңына элемент қосады, <code>size()</code> элементтер санын береді.','Диапазондық for циклі <code>for (int x : nums)</code> барлық элементтерді аралап шығады.'],
+                ru:['<code>vector</code> — массив с изменяемым размером. <code>push_back()</code> добавляет элемент в конец, <code>size()</code> возвращает количество.','Цикл по диапазону <code>for (int x : nums)</code> проходит по всем элементам.']},
+        keys:{kz:['#include <vector>','Индекстер 0-ден басталады','nums[i] — i-ші элемент'],ru:['#include <vector>','Индексы начинаются с 0','nums[i] — i-й элемент']},
+        code:'#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n    vector<int> nums = {5, 2, 9};\n    nums.push_back(4);\n\n    int total = 0;\n    for (int x : nums) total += x;\n\n    cout << "size: " << nums.size() << endl;\n    cout << "sum: " << total << endl;\n    return 0;\n}\n', out:'size: 4\nsum: 20' }
+    ]},
+  { id:'web', badge:'&lt;/&gt;', color:'#ff7a59', file:'index.html', lang:'html',
+    title:{kz:'HTML & CSS',ru:'HTML & CSS'},
+    desc:{kz:'Веб-беттің құрылымы, формалар, CSS стильдері және Flexbox. Алғашқы сайтыңды жаса.',ru:'Структура веб-страницы, формы, стили CSS и Flexbox. Сделай свой первый сайт.'},
+    lessons:[
+      { id:'web1', min:8, title:{kz:'HTML құжатының құрылымы',ru:'Структура HTML-документа'},
+        theory:{kz:['HTML — веб-беттің қаңқасы. Ол тегтерден тұрады: ашылатын <code>&lt;p&gt;</code> және жабылатын <code>&lt;/p&gt;</code>.','<code>&lt;head&gt;</code> ішінде бет туралы ақпарат, ал <code>&lt;body&gt;</code> ішінде көрінетін мазмұн болады.'],
+                ru:['HTML — каркас веб-страницы. Он состоит из тегов: открывающего <code>&lt;p&gt;</code> и закрывающего <code>&lt;/p&gt;</code>.','В <code>&lt;head&gt;</code> — информация о странице, а в <code>&lt;body&gt;</code> — видимое содержимое.']},
+        keys:{kz:['<h1>…<h6> — тақырыптар','<p> — абзац','charset="UTF-8" қазақ әріптерін дұрыс көрсетеді'],ru:['<h1>…<h6> — заголовки','<p> — абзац','charset="UTF-8" правильно показывает кириллицу']},
+        code:'<!DOCTYPE html>\n<html lang="kk">\n<head>\n  <meta charset="UTF-8">\n  <title>Менің бетім</title>\n</head>\n<body>\n  <h1>Сәлем, әлем!</h1>\n  <p>Бұл менің алғашқы веб-бетім.</p>\n  <p>Это моя первая веб-страница.</p>\n</body>\n</html>\n' },
+      { id:'web2', min:10, title:{kz:'Мәтін, тізімдер, сілтемелер',ru:'Текст, списки, ссылки'},
+        theory:{kz:['Мәтінді <code>&lt;strong&gt;</code> (қалың) және <code>&lt;em&gt;</code> (курсив) тегтерімен белгілейміз.','Тізімдер: <code>&lt;ul&gt;</code> — нөмірсіз, <code>&lt;ol&gt;</code> — нөмірлі, әр элемент <code>&lt;li&gt;</code>. Сілтеме — <code>&lt;a href="..."&gt;</code>.'],
+                ru:['Текст выделяем тегами <code>&lt;strong&gt;</code> (жирный) и <code>&lt;em&gt;</code> (курсив).','Списки: <code>&lt;ul&gt;</code> — маркированный, <code>&lt;ol&gt;</code> — нумерованный, каждый пункт <code>&lt;li&gt;</code>. Ссылка — <code>&lt;a href="..."&gt;</code>.']},
+        keys:{kz:['target="_blank" — жаңа қойындыда ашу','<img src alt> — сурет, alt міндетті','Тегтерді дұрыс ретпен жап'],ru:['target="_blank" — открыть в новой вкладке','<img src alt> — картинка, alt обязателен','Закрывай теги в правильном порядке']},
+        code:'<h2>Менің жоспарым</h2>\n<ol>\n  <li><strong>Python</strong> — негіздер</li>\n  <li><strong>C++</strong> — алгоритмдер</li>\n  <li><em>HTML/CSS</em> — өз сайтым</li>\n</ol>\n<p>\n  Құжаттама:\n  <a href="https://developer.mozilla.org" target="_blank">MDN Web Docs</a>\n</p>\n' },
+      { id:'web3', min:12, title:{kz:'Формалар',ru:'Формы'},
+        theory:{kz:['Форма қолданушыдан дерек жинайды: тіркелу, кіру, іздеу. Негізгі элементтер: <code>&lt;input&gt;</code>, <code>&lt;label&gt;</code>, <code>&lt;button&gt;</code>.','<code>type</code> атрибуты өрістің түрін анықтайды: text, email, password, checkbox.'],
+                ru:['Форма собирает данные от пользователя: регистрация, вход, поиск. Основные элементы: <code>&lt;input&gt;</code>, <code>&lt;label&gt;</code>, <code>&lt;button&gt;</code>.','Атрибут <code>type</code> задаёт вид поля: text, email, password, checkbox.']},
+        keys:{kz:['label for="id" өріспен байланысады','required — міндетті өріс','placeholder — көмекші мәтін'],ru:['label for="id" связывается с полем','required — обязательное поле','placeholder — подсказка в поле']},
+        code:'<form>\n  <label for="em">Email</label><br>\n  <input id="em" type="email" placeholder="you@mail.kz" required><br><br>\n  <label for="pw">Құпиясөз / Пароль</label><br>\n  <input id="pw" type="password"><br><br>\n  <label><input type="checkbox"> Мені есте сақта</label><br><br>\n  <button type="button">Кіру / Войти</button>\n</form>\n' },
+      { id:'web4', min:12, title:{kz:'CSS негіздері',ru:'Основы CSS'},
+        theory:{kz:['CSS бетке стиль береді: түстер, қаріптер, шегіністер. Ереже селектор мен қасиеттерден тұрады: <code>h1 { color: gold; }</code>.','Класс селекторы нүктеден басталады: <code>.card</code>. Бір класты көп элементке қолдануға болады.'],
+                ru:['CSS задаёт стиль страницы: цвета, шрифты, отступы. Правило состоит из селектора и свойств: <code>h1 { color: gold; }</code>.','Селектор класса начинается с точки: <code>.card</code>. Один класс можно применить к многим элементам.']},
+        keys:{kz:['padding — ішкі шегініс, margin — сыртқы','border-radius — бұрыштарды дөңгелектеу','#id > .class > тег (маңыздылығы бойынша)'],ru:['padding — внутренний отступ, margin — внешний','border-radius — скругление углов','#id > .class > тег (по специфичности)']},
+        code:'<style>\n  body { font-family: sans-serif; background: #101a2b; color: #eef3fb; padding: 24px; }\n  .card { background: #18253a; border-radius: 12px; padding: 18px; border-left: 4px solid #1e8bff; }\n  .card h1 { color: #ffb020; margin: 0 0 8px; }\n</style>\n\n<div class="card">\n  <h1>Sigma Lab</h1>\n  <p>Learn And Build: CSS арқылы бетті әдемілейміз.</p>\n</div>\n' },
+      { id:'web5', min:14, title:{kz:'Flexbox орналасуы',ru:'Раскладка Flexbox'},
+        theory:{kz:['Flexbox элементтерді қатарға немесе бағанға оңай орналастырады. Контейнерге <code>display: flex</code> беріледі.','<code>justify-content</code> — негізгі ось бойынша, <code>align-items</code> — көлденең ось бойынша туралау. <code>gap</code> элементтер арасына қашықтық қояды.'],
+                ru:['Flexbox легко выстраивает элементы в ряд или колонку. Контейнеру задаётся <code>display: flex</code>.','<code>justify-content</code> — выравнивание по главной оси, <code>align-items</code> — по поперечной. <code>gap</code> задаёт расстояние между элементами.']},
+        keys:{kz:['flex-direction: row | column','flex: 1 — бос орынды тең бөледі','Ортаға қою: justify-content + align-items: center'],ru:['flex-direction: row | column','flex: 1 — делит свободное место поровну','По центру: justify-content + align-items: center']},
+        code:'<style>\n  body { font-family: sans-serif; padding: 20px; background: #f4f6fb; }\n  .row { display: flex; gap: 12px; }\n  .box { flex: 1; padding: 20px; border-radius: 10px; color: #fff; text-align: center; font-weight: bold; }\n  .a { background: #2a9fd6; } .b { background: #6b7cff; } .c { background: #ff7a59; }\n</style>\n\n<div class="row">\n  <div class="box a">Python</div>\n  <div class="box b">C++</div>\n  <div class="box c">HTML</div>\n</div>\n' }
+    ]}
+];
+const ALL = COURSES.flatMap(c => c.lessons.map((l,i) => Object.assign(l, {course:c, n:i+1})));
+const WEEKS = [[0,1],[2,3],[4,'test']];
+const weekOf = n => WEEKS.findIndex(w => w.includes(n-1));
+
+/* ---------- per-lesson mini-tests (3 questions each; option 0 is correct before shuffling) ---------- */
+const K = (kz, ru) => ({kz, ru});
+const LQ = {
+  py1:[[K('print("Hi") не шығарады?','Что выведет print("Hi")?'),['Hi','"Hi"','print',K('Қате','Ошибку')]],
+       [K('Python-да түсініктеме қай белгіден басталады?','С какого символа начинается комментарий в Python?'),['#','//','--','/*']],
+       [K('print(2 + 3 * 4) нәтижесі?','Что выведет print(2 + 3 * 4)?'),['14','20','24','9']]],
+  py2:[[K('name = "Алуа" — name айнымалысының типі?','name = "Алуа" — какой тип у name?'),['str','int','float','bool']],
+       [K('Қай айнымалы аты қате?','Какое имя переменной недопустимо?'),['2name','age','my_name','_x']],
+       [K('int("5") + 1 неге тең?','Чему равно int("5") + 1?'),['6','"51"','51',K('Қате','Ошибка')]]],
+  py3:[[K('if шартынан кейін не қойылады?','Что ставится после условия if?'),[':',';','{','->']],
+       [K('Теңдікті тексеретін оператор?','Какой оператор проверяет равенство?'),['==','=','===',':=']],
+       [K('score = 70 болса, мысал не шығарады?','Что выведет пример при score = 70?'),['Жақсы / Хорошо','Өте жақсы / Отлично','Тағы жаттығу керек']]],
+  py4:[[K('range(1, 4) қандай сандарды береді?','Какие числа даёт range(1, 4)?'),['1, 2, 3','1, 2, 3, 4','0, 1, 2, 3','4']],
+       [K('Циклды тоқтататын кілт сөз?','Какое слово прерывает цикл?'),['break','stop','exit','end']],
+       [K('for i in range(3): print(i) неше рет шығарады?','Сколько раз выполнится print в for i in range(3)?'),['3','2','4','∞']]],
+  py5:[[K('Функция мәнді қалай қайтарады?','Как функция возвращает значение?'),['return','print','give','back']],
+       [K('greet("Аня", "ru") нәтижесі?','Что вернёт greet("Аня", "ru")?'),['Привет, Аня!','Сәлем, Аня!','Аня','None']],
+       [K('return жоқ функция не қайтарады?','Что возвращает функция без return?'),['None','0','""','False']]],
+  cpp1:[[K('endl не істейді?','Что делает endl?'),[K('Жаңа жолға өтеді','Переводит строку'),K('Бағдарламаны аяқтайды','Завершает программу'),K('Санды шығарады','Выводит число')]],
+        [K('cout қай кітапханада?','В какой библиотеке cout?'),['<iostream>','<vector>','<string>','<cmath>']],
+        [K('return 0 нені білдіреді?','Что означает return 0?'),[K('Сәтті аяқталу','Успешное завершение'),K('Қате','Ошибку'),K('Циклдың басы','Начало цикла')]]],
+  cpp2:[[K('7.0 / 2 неге тең?','Чему равно 7.0 / 2?'),['3.5','3','4']],
+        [K('Бөлшек санға арналған тип?','Тип для дробных чисел?'),['double','int','bool','char']],
+        [K('string үшін қай кітапхана керек?','Какая библиотека нужна для string?'),['<string>','<text>','<cmath>']]],
+  cpp3:[[K('8 % 3 неге тең?','Чему равно 8 % 3?'),['2','2.66','3','0']],
+        [K('&& операторы нені білдіреді?','Что означает оператор &&?'),[K('және','и'),K('немесе','или'),K('емес','не')]],
+        [K('for (int i = 0; i < 3; i++) неше рет орындалады?','Сколько раз выполнится for (int i = 0; i < 3; i++)?'),['3','2','4']]],
+  cpp4:[[K('factorial(4) неге тең?','Чему равно factorial(4)?'),['24','10','16','4']],
+        [K('Ештеңе қайтармайтын функцияның типі?','Тип функции, которая ничего не возвращает?'),['void','int','null','empty']],
+        [K('sum(2, 5) неге тең?','Чему равно sum(2, 5)?'),['7','25','10']]],
+  cpp5:[[K('v = {1, 2}; v.push_back(3); v.size() = ?','v = {1, 2}; v.push_back(3); v.size() = ?'),['3','2','4']],
+        [K('Бірінші элементтің индексі?','Индекс первого элемента?'),['0','1','-1']],
+        [K('vector үшін қай кітапхана керек?','Какая библиотека нужна для vector?'),['<vector>','<array>','<list>']]],
+  web1:[[K('Көрінетін мазмұн қай тегтің ішінде?','В каком теге видимое содержимое?'),['<body>','<head>','<title>','<meta>']],
+        [K('Абзац тегі?','Тег абзаца?'),['<p>','<par>','<a>','<div>']],
+        [K('Қазақ әріптері дұрыс көрінуі үшін не керек?','Что нужно для правильного отображения кириллицы?'),['charset="UTF-8"','lang="kz"','type="text"']]],
+  web2:[[K('Нөмірлі тізім тегі?','Тег нумерованного списка?'),['<ol>','<ul>','<li>','<dl>']],
+        [K('Сілтемені жаңа қойындыда ашу?','Открыть ссылку в новой вкладке?'),['target="_blank"','href="new"','rel="tab"']],
+        [K('Қалың мәтін тегі?','Тег жирного текста?'),['<strong>','<em>','<i>']]],
+  web3:[[K('Құпиясөз өрісінің түрі?','Тип поля для пароля?'),['type="password"','type="secret"','type="hidden"']],
+        [K('Міндетті өрісті білдіретін атрибут?','Атрибут обязательного поля?'),['required','must','need']],
+        [K('label өріспен қалай байланысады?','Как label связывается с полем?'),['for="id"','name="id"','link="id"']]],
+  web4:[[K('Ішкі шегініс қасиеті?','Свойство внутреннего отступа?'),['padding','margin','gap']],
+        [K('Класс селекторы қайсы?','Какой из них селектор класса?'),['.card','#card','card']],
+        [K('Бұрыштарды дөңгелектеу?','Скругление углов?'),['border-radius','round','corner']]],
+  web5:[[K('Flex контейнер қалай жасалады?','Как сделать flex-контейнер?'),['display: flex','flex: on','position: flex']],
+        [K('Элементтер арасындағы қашықтық?','Расстояние между элементами?'),['gap','space','margin-between']],
+        [K('Көлденең ось бойынша туралау?','Выравнивание по поперечной оси?'),['align-items','justify-content','text-align']]]
+};
+function rng(seed){ let h = 2166136261; for (const ch of seed) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return () => { h += 0x6D2B79F5; let x = h; x = Math.imul(x ^ x >>> 15, x | 1); x ^= x + Math.imul(x ^ x >>> 7, x | 61); return ((x ^ x >>> 14) >>> 0) / 4294967296; }; }
+function lessonQuiz(id){
+  return (LQ[id]||[]).map(([q, opts], qi) => {
+    const r = rng(id+':'+qi), order = opts.map((_,i)=>i);
+    for (let i = order.length-1; i > 0; i--){ const j = Math.floor(r()*(i+1)); [order[i],order[j]] = [order[j],order[i]]; }
+    return {q, opts:order.map(i=>opts[i]), a:order.indexOf(0)};
+  });
+}
+
+/* ---------- final course tests ---------- */
+const QUIZZES = {
+  py:[
+    {q:K('Экранға мәтін шығаратын функция қайсы?','Какая функция выводит текст на экран?'), o:['print()','echo()','cout','write()'], a:0, ex:K('Python-да шығару үшін print() қолданылады. cout — C++ тілінен.','В Python для вывода используется print(). cout — из C++.')},
+    {q:K('type(3.14) нәтижесі қандай?','Что вернёт type(3.14)?'), o:['int','float','str','bool'], a:1, ex:K('Бөлшек сандар float типіне жатады.','Дробные числа имеют тип float.')},
+    {q:K('range(3) қандай сандарды береді?','Какие числа даёт range(3)?'), o:['0, 1, 2','1, 2, 3','0, 1, 2, 3','3'], a:0, ex:K('range 0-ден басталады және соңғы шекараны қоспайды.','range начинается с 0 и не включает правую границу.')},
+    {q:K('Функция қай кілт сөзбен жарияланады?','Каким словом объявляется функция?'), o:['func','function','def','fn'], a:2, ex:K('Python-да функция def арқылы жарияланады.','В Python функция объявляется через def.')},
+    {q:K('7 // 2 нәтижесі неге тең?','Чему равно 7 // 2?'), o:['3.5','3','4','1'], a:1, ex:K('// — бүтін бөлу, бөлшек бөлігі алынып тасталады.','// — целочисленное деление, дробная часть отбрасывается.')}
+  ],
+  cpp:[
+    {q:K('cout үшін қай кітапхана керек?','Какая библиотека нужна для cout?'), o:['<iostream>','<stdio>','<string>','<cmath>'], a:0, ex:K('cout және cin <iostream> ішінде.','cout и cin находятся в <iostream>.')},
+    {q:K('C++-та әр нұсқау немен аяқталады?','Чем заканчивается каждая инструкция в C++?'), o:[';','.',':',K('Ештеңемен','Ничем')], a:0, ex:K('Нүктелі үтір (;) нұсқаудың соңын білдіреді.','Точка с запятой (;) обозначает конец инструкции.')},
+    {q:K('int x = 7 / 2; x неге тең?','int x = 7 / 2; чему равен x?'), o:['3','3.5','4',K('Қате','Ошибка')], a:0, ex:K('int / int — бүтін бөлу, нәтиже 3.','int / int — целочисленное деление, результат 3.')},
+    {q:K('Бағдарлама қай функциядан басталады?','С какой функции начинается программа?'), o:['start()','main()','init()','run()'], a:1, ex:K('Кез келген C++ бағдарламасы main() функциясынан басталады.','Любая программа на C++ начинается с main().')},
+    {q:K('vector-дың соңына элемент қалай қосылады?','Как добавить элемент в конец vector?'), o:['append()','add()','push_back()','insert_end()'], a:2, ex:K('push_back() элементті соңына қосады.','push_back() добавляет элемент в конец.')}
+  ],
+  web:[
+    {q:K('Ең үлкен тақырып тегі қайсы?','Какой тег самого крупного заголовка?'), o:['<h6>','<h1>','<head>','<header>'], a:1, ex:K('<h1> — бірінші деңгейлі, ең үлкен тақырып.','<h1> — заголовок первого уровня, самый крупный.')},
+    {q:K('Сілтеме қай тегпен жасалады?','Каким тегом создаётся ссылка?'), o:['<link>','<href>','<a>','<url>'], a:2, ex:K('<a href="..."> — гиперсілтеме. <link> CSS қосу үшін.','<a href="..."> — гиперссылка. <link> нужен для подключения CSS.')},
+    {q:K('Мәтін түсін қай CSS қасиеті өзгертеді?','Какое CSS-свойство меняет цвет текста?'), o:['font-color','text-color','color','fg'], a:2, ex:K('Мәтін түсі — color, фон түсі — background.','Цвет текста — color, цвет фона — background.')},
+    {q:K('display: flex әдепкі бағыты қандай?','Какое направление у display: flex по умолчанию?'), o:['row','column','grid','block'], a:0, ex:K('flex-direction әдепкі мәні — row (қатар).','По умолчанию flex-direction: row (в ряд).')},
+    {q:K('Класс селекторы қалай жазылады?','Как записывается селектор класса?'), o:['#card','.card','card','*card'], a:1, ex:K('Нүкте — класс, тор белгісі (#) — id.','Точка — класс, решётка (#) — id.')}
+  ]
+};
+
+const ACH = [
+  {id:'first', ic:'1', n:K('Алғашқы қадам','Первый шаг'), d:K('Бірінші сабақты аяқта','Заверши первый урок')},
+  {id:'five', ic:'5', n:K('Қарқын','В ритме'), d:K('5 сабақты аяқта','Заверши 5 уроков')},
+  {id:'perfect_l', ic:'3', n:K('Зерек','Внимательный'), d:K('Мини-тестті 3/3 тапсыр','Сдай мини-тест на 3/3')},
+  {id:'course', ic:'Σ', n:K('Курс бітірушісі','Выпускник курса'), d:K('Бір курсты толық аяқта','Пройди курс полностью')},
+  {id:'quiz', ic:'?', n:K('Тест-драйв','Тест-драйв'), d:K('Қорытынды тестті тапсыр','Сдай итоговый тест')},
+  {id:'perfect', ic:'★', n:K('Мінсіз','Без ошибок'), d:K('Қорытынды тестті 5/5 тапсыр','Сдай итоговый тест на 5/5')},
+  {id:'chat', ic:'#', n:K('Байланыста','На связи'), d:K('Чатқа хабарлама жаз','Напиши в чат')},
+  {id:'streak3', ic:'↑', n:K('3 күн қатарынан','3 дня подряд'), d:K('3 күн қатарынан оқы','Учись 3 дня подряд')}
+];
+
+/* ---------- auth & user model ---------- */
+const COLORS = ['#ffb020','#4cc3f0','#8fa6ff','#ff7a59','#22c55e','#e58bff'];
+function hash(s){ let h = 5381; for (let i=0;i<s.length;i++) h = ((h<<5)+h+s.charCodeAt(i))|0; return 'h'+(h>>>0).toString(36); }
+const dkey = d => d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+const today = () => dkey(new Date());
+const yesterday = () => dkey(new Date(Date.now()-864e5));
+function normalize(u){
+  const def = {group:'', bio:'', xp:0, streak:1, lastDay:today(), done:{}, doneAt:{}, quiz:{}, lq:{}, ran:{}, rate:{}, fav:{}, ach:[], days:[], notes:[], fb:[], bot:[], startCourse:'py', lastLesson:null, color:COLORS[0]};
+  for (const k in def) if (u[k] === undefined) u[k] = JSON.parse(JSON.stringify(def[k]));
+  return u;
+}
+function note(u, kz, ru){ u.notes.unshift({id:Date.now()+Math.random(), t:Date.now(), kz, ru, read:false}); u.notes = u.notes.slice(0,30); }
+const Auth = {
+  users(){ return Store.get('sl_users', {}); },
+  current(){ const e = Store.get('sl_session', null); const u = e ? this.users()[e] : null; return u ? normalize(u) : null; },
+  save(u){ const all = this.users(); all[u.email] = u; Store.set('sl_users', all); },
+  register({name,email,pass,group,course}){
+    const all = this.users();
+    if (all[email]) return {error:'err_exists'};
+    const u = normalize({name, email, pass:hash(pass), group:group||'', color:COLORS[Object.keys(all).length % COLORS.length], joined:new Date().toISOString(), startCourse:course||'py'});
+    note(u, 'Sigma Lab-қа қош келдіңіз! Алғашқы сабақтан бастаңыз.', 'Добро пожаловать в Sigma Lab! Начните с первого урока.');
+    note(u, 'Sigma Bot әрқашан оң жақ төменгі бұрышта.', 'Sigma Bot всегда в правом нижнем углу.');
+    all[email] = u; Store.set('sl_users', all); Store.set('sl_session', email);
+    return {user:u};
+  },
+  login(email, pass){
+    const u = this.users()[email];
+    if (!u || u.pass !== hash(pass)) return {error:'err_login'};
+    Store.set('sl_session', email); return {user:u};
+  },
+  logout(){ Store.del('sl_session'); }
+};
+function touchStreak(u){ const d = today(); if (u.lastDay === d) return; u.streak = (u.lastDay === yesterday()) ? (u.streak||0)+1 : 1; u.lastDay = d; }
+function demoLogin(){
+  const email = 'demo@sigmalab.kz', all = Auth.users();
+  if (!all[email]){
+    const d2 = dkey(new Date(Date.now()-2*864e5));
+    const u = normalize({ name:'Амангелді Баубек', email, pass:hash('sigma123'), group:'ЕП-25-20К', bio:'Python мен веб-әзірлеуді үйреніп жүрмін.', color:'#ffb020',
+      joined:new Date(Date.now()-12*864e5).toISOString(), xp:215, streak:2, lastDay:yesterday(), days:[d2, yesterday()],
+      done:{py1:true,py2:true,py3:true,web1:true,cpp1:true}, doneAt:{py1:d2,py2:d2,py3:yesterday(),web1:yesterday(),cpp1:yesterday()},
+      lq:{py1:{best:3,ans:[]},py2:{best:2,ans:[]},py3:{best:3,ans:[]},web1:{best:3,ans:[]},cpp1:{best:2,ans:[]}},
+      ran:{py1:true,py2:true,py3:true,web1:true,cpp1:true}, rate:{py1:5,py3:5}, fav:{py4:true},
+      quiz:{py:{best:4,attempts:1}}, ach:['first','five','quiz','perfect_l'], startCourse:'py', lastLesson:'py4' });
+    const n0 = Date.now();
+    u.notes = [
+      {id:1, t:n0-35*60000, kz:'Python негіздері: 4-сабақ ашық. Циклдарды үйренуге дайынсыз ба?', ru:'Основы Python: открыт урок 4. Готовы к циклам?', read:false},
+      {id:2, t:n0-26*3600000, kz:'Жаңа жетістік: Қарқын', ru:'Новое достижение: В ритме', read:true},
+      {id:3, t:n0-12*86400000, kz:'Sigma Lab-қа қош келдіңіз!', ru:'Добро пожаловать в Sigma Lab!', read:true}];
+    all[email] = u; Store.set('sl_users', all);
+  }
+  Store.set('sl_session', email);
+}
+
+/* ---------- state & progress helpers ---------- */
+const st = { route:'home', lesson:'py1', tab:'theory', tool:'list', week:null, filter:'all', rated:false, q:'', quiz:null, room:'general', resetArm:false, authTab:'register', ans:{}, retry:false, descOpen:false, outShown:false, drawer:false };
+let ME = null;
+const level = xp => Math.floor(xp/100)+1;
+const initials = n => n.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+const L = id => ALL.find(l => l.id === id);
+function prog(c){ const d = c.lessons.filter(l => ME.done[l.id]).length; return {d, n:c.lessons.length, p:Math.round(d/c.lessons.length*100)}; }
+function activity(){ const d = today(); if (!ME.days.includes(d)) ME.days.push(d); ME.days = ME.days.slice(-60); }
+function grant(id){
+  if (ME.ach.includes(id)) return;
+  ME.ach.push(id); const a = ACH.find(x=>x.id===id);
+  note(ME, 'Жаңа жетістік: '+a.n.kz, 'Новое достижение: '+a.n.ru);
+  setTimeout(()=>toast(t('new_ach',{a:tx(a.n)}), true), 900);
+}
+function certOK(c){ return prog(c).p === 100 && (ME.quiz[c.id]?.best||0) >= 4; }
+function checkAch(){
+  const n = Object.keys(ME.done).length;
+  if (n>=1) grant('first'); if (n>=5) grant('five');
+  if (Object.values(ME.lq).some(x => x.best === 3)) grant('perfect_l');
+  if (COURSES.some(c => prog(c).p === 100)) grant('course');
+  if (Object.keys(ME.quiz).length) grant('quiz');
+  if (Object.values(ME.quiz).some(q => q.best === 5)) grant('perfect');
+  if (ME.streak >= 3) grant('streak3');
+  COURSES.forEach(c => { const k = 'cert_'+c.id; if (certOK(c) && !ME.ach.includes(k)){ ME.ach.push(k); note(ME, c.title.kz+' курсы бойынша сертификат дайын!', 'Сертификат по курсу «'+c.title.ru+'» готов!'); } });
+}
+function persist(){ checkAch(); Auth.save(ME); }
+function tryComplete(l){
+  if (ME.done[l.id] || !ME.ran[l.id] || !ME.lq[l.id]) return false;
+  ME.done[l.id] = true; ME.doneAt[l.id] = today(); ME.xp += 20; activity(); toast(t('lesson_done'), true); return true;
+}
+function lessonRating(id){ const r = rng('rate'+id); const cnt = 18 + Math.floor(r()*30); let sum = cnt*(4.6 + r()*0.35); let n = cnt; if (ME.rate[id]){ sum += ME.rate[id]; n++; } return {avg:(sum/n).toFixed(1), n}; }
+
+/* ---------- icons ---------- */
+const S = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const ic = {
+  home:S('<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'),
+  catalog:S('<path d="M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4z"/><path d="M20 4h-6a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h7z"/>'),
+  tests:S('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="m8 12 2.5 2.5L16 9"/>'),
+  chat:S('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>'),
+  rating:S('<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>'),
+  certs:S('<rect x="3" y="4" width="18" height="13" rx="2"/><circle cx="12" cy="10" r="2.5"/><path d="m10 12.5-1 7 3-1.5 3 1.5-1-7"/>'),
+  notices:S('<path d="M6 9a6 6 0 1 1 12 0c0 6 2 7.5 2 7.5H4S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/>'),
+  profile:S('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'),
+  feedback:S('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>'),
+  book:S('<path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2zM22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/>'),
+  stats:S('<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 16v-4M12 16V8M16 16v-6"/>'),
+  star:S('<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'),
+  people:S('<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 3-5.5 6-5.5s6 2 6 5.5M15 7h6M15 11h6M17 15h4"/>'),
+  check:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4.5 4.5L19 7"/></svg>',
+  edit:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 16h2l6-6-2-2-6 6z"/></svg>',
+  search:S('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>'),
+  chev:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg>',
+  play:'<svg viewBox="0 0 24 24" width="40" height="40"><path d="M8 5v14l11-7z" fill="#fff"/></svg>',
+  logout:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></svg>'
+};
+const SIGMA = '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M6 4h12v3h-2V6.5H9.6l4.6 5.5-4.6 5.5H16V17h2v3H6v-1.6L11.4 12 6 5.6z" fill="#fff"/></svg>';
+const logoHTML = () => `<span class="logo-mark">${SIGMA}</span><span class="logo-txt"><b>SIGMA LAB</b><span><i>L</i>EARN · <i>A</i>ND · <i>B</i>UILD</span></span>`;
+const langSeg = () => `<button data-lang="kz" class="${LANG==='kz'?'on':''}" aria-pressed="${LANG==='kz'}">ҚАЗ</button><button data-lang="ru" class="${LANG==='ru'?'on':''}" aria-pressed="${LANG==='ru'}">РУС</button>`;
+/* original mascot: a round "lab drop" with a Σ antenna */
+const BOT_SVG = `<svg viewBox="0 0 100 100" width="100%" height="100%"><defs><radialGradient id="bg1" cx="35%" cy="30%"><stop offset="0" stop-color="#7fe3ff"/><stop offset="1" stop-color="#1e8bff"/></radialGradient></defs>
+<line x1="50" y1="20" x2="50" y2="8" stroke="#ffb020" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="8" r="6" fill="#ffb020"/>
+<rect x="12" y="20" width="76" height="68" rx="32" fill="url(#bg1)"/><rect x="22" y="36" width="56" height="34" rx="17" fill="#0b1830"/>
+<circle cx="39" cy="52" r="6" fill="#7fe3ff"/><circle cx="61" cy="52" r="6" fill="#7fe3ff"/><path d="M43 63q7 5 14 0" stroke="#7fe3ff" stroke-width="3" fill="none" stroke-linecap="round"/>
+<circle cx="14" cy="56" r="7" fill="#1e8bff"/><circle cx="86" cy="56" r="7" fill="#1e8bff"/></svg>`;
+
+let toastT;
+function toast(m, gold){ const el = document.getElementById('toast'); el.textContent = m; el.className = 'show'+(gold?' gold':''); clearTimeout(toastT); toastT = setTimeout(()=> el.className = '', 2800); }
+
+/* =====================================================================
+   LANDING
+   ===================================================================== */
+function renderLanding(){
+  const el = document.getElementById('landing');
+  el.innerHTML = `
+  <header class="hdr"><div class="hdr-in"><a class="logo" href="#home">${logoHTML()}</a>
+    <div class="hdr-right"><div class="seg">${langSeg()}</div><button class="btn ghost" data-auth="login">${t('login')}</button><button class="btn primary" data-auth="register">${t('register')}</button></div></div></header>
+  <section class="l-hero">
+    <div>
+      <span class="eyebrow">PYTHON · C++ · HTML/CSS</span>
+      <h1>${t('hero_title')}</h1>
+      <p class="lead">${t('hero_sub')}</p>
+      <div class="row" style="margin-top:28px"><button class="btn primary" data-auth="register">${t('cta_start')}</button><button class="btn" id="demoBtn">${t('cta_demo')}</button></div>
+      <div class="lab"><div><b>L</b><span>${t('lab_l')}</span></div><div><b>A</b><span>${t('lab_a')}</span></div><div><b>B</b><span>${t('lab_b')}</span></div></div>
+    </div>
+    <button class="banner b1" data-auth="register" style="min-height:360px">
+      <div><div class="tag">${t('b1_tag')}</div></div>
+      <div><span class="chip">${t('b1_chip')}</span><h3>${t('b1')}</h3></div>
+      <div class="art">print()<br>&gt;&gt;&gt;</div>
+    </button>
+  </section>
+  <section class="l-sec"><h2>${t('sec_courses')}</h2>
+    <div class="course-grid">${COURSES.map(c => `<button class="ccard" data-auth="register"><div class="top"><span class="c-ico" style="background:${c.color}">${c.badge}</span><span class="pill">${t('beginner')}</span></div><h3>${tx(c.title)}</h3><p>${tx(c.desc)}</p><div class="meta"><span>${c.lessons.length} ${t('lessons_w')}</span><span>3 ${t('weeks_w')}</span><span>${c.lessons.reduce((s,l)=>s+l.min,0)} ${t('min')}</span></div></button>`).join('')}</div>
+  </section>
+  <section class="l-sec"><h2>${t('sec_features')}</h2>
+    <div class="feat">
+      <div><i>${ic.book.replace('<svg','<svg width="22" height="22"')}</i><b>${t('f1t')}</b><p>${t('f1d')}</p></div>
+      <div><i>${ic.rating.replace('<svg','<svg width="22" height="22"')}</i><b>${t('f2t')}</b><p>${t('f2d')}</p></div>
+      <div><i>${ic.chat.replace('<svg','<svg width="22" height="22"')}</i><b>${t('f3t')}</b><p>${t('f3d')}</p></div>
+      <div><i>${ic.certs.replace('<svg','<svg width="22" height="22"')}</i><b>${t('f4t')}</b><p>${t('f4d')}</p></div>
+    </div></section>
+  <footer class="l-foot"><span>© 2026 ${t('foot')}</span><span>ҚАЗ / РУС</span></footer>`;
+  el.querySelectorAll('[data-auth]').forEach(b => b.onclick = () => openAuth(b.dataset.auth));
+  el.querySelector('#demoBtn').onclick = () => { demoLogin(); boot(); toast(t('hello_back')); };
+  el.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => setLang(b.dataset.lang));
+}
+
+/* =====================================================================
+   AUTH
+   ===================================================================== */
+function openAuth(tab){ st.authTab = tab || 'register'; renderAuth(); document.getElementById('authModal').classList.remove('hidden'); setTimeout(()=>{ const f = document.querySelector('#authModal input'); f && f.focus(); }, 30); }
+function closeAuth(){ document.getElementById('authModal').classList.add('hidden'); }
+function renderAuth(){
+  const m = document.getElementById('authModal'), reg = st.authTab === 'register';
+  m.innerHTML = `<div class="dialog">
+    <button class="x" id="authX" aria-label="Close">×</button>
+    <div class="logo">${logoHTML()}</div>
+    <h2 id="authTitle" style="font-size:22px;margin-top:20px">${reg ? t('auth_title_reg') : t('auth_title_login')}</h2>
+    <p class="muted" style="font-size:14px;margin-top:4px">${t('auth_sub')}</p>
+    <div class="tabs2"><button class="${reg?'on':''}" data-tab="register">${t('register')}</button><button class="${!reg?'on':''}" data-tab="login">${t('login')}</button></div>
+    <form id="authForm" novalidate>
+      ${reg ? `<div class="field"><label for="a_name">${t('name')}</label><input class="input" id="a_name" autocomplete="name" placeholder="${LANG==='kz'?'Мысалы: Айгерім Нұрланқызы':'Например: Айгерим Нурланова'}"></div>` : ''}
+      <div class="field"><label for="a_email">${t('email')}</label><input class="input" id="a_email" type="email" autocomplete="email" placeholder="you@mail.kz"></div>
+      <div class="field"><label for="a_pass">${t('password')}</label><input class="input" id="a_pass" type="password" autocomplete="${reg?'new-password':'current-password'}" placeholder="••••••"></div>
+      ${reg ? `<div class="field"><label for="a_group">${t('group')}</label><input class="input" id="a_group" placeholder="ЕП-25-20К"></div>
+      <div class="field"><label for="a_course">${t('first_course')}</label><select class="input" id="a_course">${COURSES.map(c=>`<option value="${c.id}">${tx(c.title)}</option>`).join('')}</select></div>
+      <label class="check"><input type="checkbox" id="a_agree"> <span>${t('agree')}</span></label>` : ''}
+      <div class="err" id="a_err"></div>
+      <button class="btn primary" type="submit">${reg ? t('register') : t('login')}</button>
+      <p class="muted" style="font-size:13.5px;text-align:center">${reg ? t('have_acc') : t('no_acc')} <button type="button" class="link" data-tab="${reg?'login':'register'}">${reg ? t('login') : t('register')}</button></p>
+      <p class="muted" style="font-size:12px;text-align:center">${t('db_note')}</p>
+    </form></div>`;
+  m.querySelector('#authX').onclick = closeAuth;
+  m.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { st.authTab = b.dataset.tab; renderAuth(); });
+  m.querySelector('#authForm').onsubmit = e => {
+    e.preventDefault();
+    const v = id => (m.querySelector('#'+id)?.value || '').trim();
+    const err = k => m.querySelector('#a_err').textContent = t(k);
+    const email = v('a_email').toLowerCase(), pass = m.querySelector('#a_pass').value;
+    if (reg && v('a_name').length < 2) return err('err_name');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return err('err_email');
+    if (reg){
+      if (pass.length < 6) return err('err_pass');
+      if (!m.querySelector('#a_agree').checked) return err('err_agree');
+      const r = Auth.register({name:v('a_name'), email, pass, group:v('a_group'), course:v('a_course')});
+      if (r.error) return err(r.error);
+      closeAuth(); location.hash = 'home'; boot(); toast(t('hello_new'));
+    } else {
+      const r = Auth.login(email, pass);
+      if (r.error) return err(r.error);
+      closeAuth(); boot(); toast(t('hello_back'));
+    }
+  };
+}
+document.getElementById('authModal').addEventListener('click', e => { if (e.target.id === 'authModal') closeAuth(); });
+
+/* =====================================================================
+   SHELL: header, sidebar, dropdowns, bot
+   ===================================================================== */
+const ROUTES = ['home','catalog','learn','tests','chat','rating','certs','notices','profile','feedback'];
+function go(r){ st.drawer = false; if (location.hash !== '#'+r) location.hash = r; else render(); }
+window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (!ROUTES.includes(h)) return; if (!ME){ if (h!=='home'){ openAuth('login'); toast(t('need_login')); } return; } st.route = h; render(); });
+
+function sideHTML(){
+  const items = ['home','catalog','tests','chat','rating','certs','notices','profile','feedback'];
+  const unread = ME.notes.filter(n=>!n.read).length, untaken = COURSES.filter(c => !ME.quiz[c.id]).length;
+  return `<nav class="side ${st.drawer?'open':''}" id="side"><div class="menu">${items.map(r => `<button data-go="${r}" class="${st.route===r?'active':''}" ${st.route===r?'aria-current="page"':''}>${ic[r]}<span>${t('m_'+r)}</span>${r==='notices'&&unread?`<span class="cnt">${unread}</span>`:''}${r==='tests'&&untaken?`<span class="cnt">${untaken}</span>`:''}</button>`).join('')}</div></nav>`;
+}
+function renderHeader(){
+  const left = document.getElementById('hdrLeft'), crumbs = document.getElementById('crumbs');
+  if (st.route === 'learn'){
+    const l = L(st.lesson), c = l.course;
+    left.innerHTML = `<div class="hdr-title"><b>${tx(c.title)}</b><span>Sigma Lab, 2026 · ${c.lessons.length} ${t('lessons_w')}</span></div>`;
+    crumbs.innerHTML = `<div class="in"><button data-go="home">${ic.home.replace('<svg','<svg width="22" height="22"')} ${t('m_home')}</button>${ic.chev}<b>${tx(c.title).toUpperCase()}</b></div>`;
+    crumbs.classList.remove('hidden');
+  } else {
+    left.innerHTML = `<a class="logo" href="#home">${logoHTML()}</a>`;
+    crumbs.classList.add('hidden');
+  }
+  document.getElementById('langSeg').innerHTML = langSeg();
+  document.getElementById('avBtn').innerHTML = `<span class="avatar lg" style="background:${ME.color}">${esc(initials(ME.name))}</span>`;
+  document.getElementById('bellDot').classList.toggle('hidden', !ME.notes.some(n=>!n.read));
+  document.getElementById('fabTip').textContent = t('bot_hi');
+}
+function bellDrop(){
+  const d = document.getElementById('bellDrop');
+  d.innerHTML = `<div class="dh"><span>${t('m_notices')}</span><button class="link" id="readAll">${t('mark_read')}</button></div>
+    ${ME.notes.length ? ME.notes.slice(0,6).map(n => `<button class="it ${n.read?'read':''}" data-go="notices"><span class="b"></span><span>${esc(n[LANG])}<small>${fmtAgo(n.t)}</small></span></button>`).join('') : `<div class="empty">${t('no_notes')}</div>`}`;
+  d.querySelector('#readAll').onclick = e => { e.stopPropagation(); ME.notes.forEach(n=>n.read=true); persist(); renderHeader(); bellDrop(); };
+  d.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { closeDrops(); go('notices'); });
+}
+function avDrop(){
+  const d = document.getElementById('avDrop');
+  d.innerHTML = `<div class="dh" style="flex-direction:column;align-items:flex-start;gap:2px"><span>${esc(ME.name)}</span><small class="muted" style="font-weight:400">${t('level')} ${level(ME.xp)} · ${ME.xp} XP</small></div>
+    <button class="it" data-go="profile">${ic.profile.replace('<svg','<svg width="18" height="18"')} ${t('m_profile')}</button>
+    <button class="it" data-go="certs">${ic.certs.replace('<svg','<svg width="18" height="18"')} ${t('m_certs')}</button>
+    <button class="it" id="avOut">${ic.logout} ${t('logout')}</button>`;
+  d.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { closeDrops(); go(b.dataset.go); });
+  d.querySelector('#avOut').onclick = logout;
+}
+function closeDrops(){ document.getElementById('bellDrop').classList.add('hidden'); document.getElementById('avDrop').classList.add('hidden'); }
+document.getElementById('bellBtn').onclick = e => { e.stopPropagation(); const d = document.getElementById('bellDrop'); const open = d.classList.contains('hidden'); closeDrops(); if (open){ bellDrop(); d.classList.remove('hidden'); } };
+document.getElementById('avBtn').onclick = e => { e.stopPropagation(); const d = document.getElementById('avDrop'); const open = d.classList.contains('hidden'); closeDrops(); if (open){ avDrop(); d.classList.remove('hidden'); } };
+document.addEventListener('click', e => { if (!e.target.closest('.drop')) closeDrops(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape'){ closeAuth(); closeDrops(); document.getElementById('botPanel').classList.add('hidden'); } });
+document.getElementById('burger').onclick = () => { st.drawer = !st.drawer; document.getElementById('side')?.classList.toggle('open', st.drawer); document.getElementById('drawerBg').classList.toggle('open', st.drawer); };
+document.getElementById('drawerBg').onclick = () => { st.drawer = false; document.getElementById('side')?.classList.remove('open'); document.getElementById('drawerBg').classList.remove('open'); };
+function logout(){ Auth.logout(); ME = null; closeDrops(); document.getElementById('botPanel').classList.add('hidden'); location.hash = 'home'; boot(); }
+function fmtAgo(ts){ const m = Math.round((Date.now()-ts)/60000); if (m < 1) return LANG==='kz'?'жаңа ғана':'только что'; if (m < 60) return m+(LANG==='kz'?' мин бұрын':' мин назад'); const h = Math.round(m/60); if (h < 24) return h+(LANG==='kz'?' сағ бұрын':' ч назад'); return Math.round(h/24)+(LANG==='kz'?' күн бұрын':' дн. назад'); }
+function fmtTime(ts){ return new Date(ts).toLocaleTimeString(LANG==='kz'?'kk-KZ':'ru-RU',{hour:'2-digit',minute:'2-digit'}); }
+
+/* ---------- Sigma Bot ---------- */
+function botReply(text){
+  const s = text.toLowerCase(), kz = LANG === 'kz';
+  if (/сертификат|certificate/.test(s)) return kz ? 'Сертификат алу үшін курстың барлық 5 сабағын аяқтап, қорытынды тестті 4/5-тен жоғары тапсыр. Сертификат «Менің сертификаттарым» бөлімінде пайда болады.' : 'Чтобы получить сертификат, пройди все 5 уроков курса и сдай итоговый тест от 4/5. Он появится в разделе «Мои сертификаты».';
+  if (/цикл|for|while|range/.test(s)) return kz ? 'for i in range(1, 6): — 1-ден 5-ке дейін қайталайды. while шарт ақиқат болғанша жұмыс істейді, шартты өзгертуді ұмытпа. Толығы: Python негіздері → 4-сабақ.' : 'for i in range(1, 6): — повтор от 1 до 5. while работает, пока условие истинно, не забудь менять условие. Подробно: Основы Python → урок 4.';
+  if (/python|питон|print|def\b/.test(s)) return kz ? 'Python кеңесі: кодты кішкене бөліктермен тексер. Әр сабақтың «Код редакторы» қойындысында кодты бірден іске қосуға болады.' : 'Совет по Python: проверяй код маленькими кусками. Во вкладке «Редактор кода» каждого урока код запускается сразу.';
+  if (/c\+\+|cpp|cout|vector/.test(s)) return kz ? 'C++ кеңесі: нүктелі үтірді (;) ұмытпа, int / int бүтін бөлу екенін есте сақта. Кодты g++ немесе Visual Studio-да іске қос.' : 'Совет по C++: не забывай точку с запятой (;) и помни, что int / int — целочисленное деление. Запускай в g++ или Visual Studio.';
+  if (/html|css|flex|центр|орта/.test(s)) return kz ? 'Ортаға қою үшін контейнерге: display:flex; justify-content:center; align-items:center;' : 'Чтобы выровнять по центру, задай контейнеру: display:flex; justify-content:center; align-items:center;';
+  if (/тест|test|баға|оценк/.test(s)) return kz ? 'Әр сабақта 3 сұрақтық мини-тест бар, ал әр курстың соңында 5 сұрақтық қорытынды тест. Бағалар сабақтар тізімінде көрінеді.' : 'В каждом уроке мини-тест из 3 вопросов, а в конце курса — итоговый тест из 5. Оценки видны в списке уроков.';
+  if (/сәлем|салем|привет|hello|hi\b/.test(s)) return kz ? `Сәлем, ${ME.name.split(' ')[0]}! Қандай сұрағың бар?` : `Привет, ${ME.name.split(' ')[0]}! Чем помочь?`;
+  return kz ? 'Сұрағыңды нақтырақ жаз: қай курс, қай сабақ және кодта не болып жатыр? Сондай-ақ «Чат» бөлімінде курстастардан сұрауға болады.' : 'Опиши вопрос подробнее: какой курс, какой урок и что происходит в коде? Ещё можно спросить однокурсников в разделе «Чат».';
+}
+/* n8n connection: paste your Production webhook URL here (or in Profile → Sigma Bot).
+   The site sends {message, sessionId, lang, user, context}; the workflow answers {reply}. */
+const BOT_URL = 'https://theshyness.app.n8n.cloud/webhook/sigma-bot';
+const botUrl = () => (Store.get('sl_bot_url', '') || BOT_URL).trim();
+async function askBot(text, urlOverride){
+  const url = urlOverride || botUrl();
+  if (!url){ await new Promise(r => setTimeout(r, 900)); return botReply(text); }
+  const l = st.route === 'learn' ? L(st.lesson) : null;
+  const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 30000);
+  try{
+    const r = await fetch(url, { method:'POST', headers:{'Content-Type':'application/json'}, signal:ctrl.signal,
+      body: JSON.stringify({ message:text, sessionId:hash(ME.email), lang:LANG,
+        user:{ name:ME.name, level:level(ME.xp), group:ME.group },
+        context:{ page:st.route, course:l ? tx(l.course.title) : null, lesson:l ? tx(l.title) : null } }) });
+    if (!r.ok) throw new Error('HTTP '+r.status);
+    let d = await r.json(); if (Array.isArray(d)) d = d[0];
+    const reply = d && (d.reply || d.output || d.text);
+    if (!reply) throw new Error('empty');
+    return String(reply);
+  }catch(e){
+    if (urlOverride) throw e;
+    return botReply(text) + '\n\n' + t('bot_offline');
+  }finally{ clearTimeout(timer); }
+}
+function renderBot(){
+  const p = document.getElementById('botPanel');
+  p.innerHTML = `<div class="bh"><span style="width:40px;height:40px">${BOT_SVG}</span><div><b>Sigma Bot</b><small>${botUrl() ? t('bot_ai') : t('bot_sub')}</small></div><button class="x" id="botX" style="margin-left:auto;color:#fff" aria-label="Close">×</button></div>
+    <div class="msgs" id="botMsgs"></div>
+    <div class="typing" id="botTyping"></div>
+    <div class="quick">${['bq1','bq2','bq3'].map(k=>`<button data-q="${esc(t(k))}">${t(k)}</button>`).join('')}</div>
+    <form class="composer" id="botForm"><input class="input" id="botIn" autocomplete="off" placeholder="${t('chat_ph')}" maxlength="400"><button class="btn primary" type="submit">${t('send')}</button></form>`;
+  const draw = () => {
+    const box = p.querySelector('#botMsgs');
+    const list = [{bot:true, x:t('bot_greet'), t:Date.now()}].concat(ME.bot);
+    box.innerHTML = list.map(m => `<div class="msg ${m.bot?'bot':'me'}"><span class="avatar" style="background:${m.bot?'#1e8bff':ME.color}">${m.bot?'Σ':esc(initials(ME.name))}</span><div class="b"><div class="tx">${esc(m.x)}</div></div></div>`).join('');
+    box.scrollTop = box.scrollHeight;
+  };
+  const ask = x => {
+    ME.bot.push({x, t:Date.now()}); ME.bot = ME.bot.slice(-40); Auth.save(ME); draw();
+    p.querySelector('#botTyping').textContent = t('typing');
+    askBot(x).then(reply => { ME.bot.push({bot:true, x:reply, t:Date.now()}); ME.bot = ME.bot.slice(-40); Auth.save(ME); if (document.getElementById('botMsgs')) draw(); const ty = p.querySelector('#botTyping'); if (ty) ty.textContent = ''; });
+  };
+  draw();
+  p.querySelector('#botX').onclick = () => p.classList.add('hidden');
+  p.querySelectorAll('[data-q]').forEach(b => b.onclick = () => ask(b.dataset.q));
+  p.querySelector('#botForm').onsubmit = e => { e.preventDefault(); const i = p.querySelector('#botIn'); const x = i.value.trim(); if (x){ i.value=''; ask(x); } };
+}
+document.getElementById('fabBtn').innerHTML = BOT_SVG;
+const toggleBot = () => { const p = document.getElementById('botPanel'); if (p.classList.contains('hidden')){ renderBot(); p.classList.remove('hidden'); p.querySelector('#botIn').focus(); } else p.classList.add('hidden'); };
+document.getElementById('fabBtn').onclick = toggleBot;
+document.getElementById('fabTip').onclick = toggleBot;
+
+/* =====================================================================
+   VIEWS
+   ===================================================================== */
+const P = () => document.getElementById('page');
+const nextLesson = () => ALL.find(l => l.id === ME.lastLesson && !ME.done[l.id]) || ALL.find(l => l.course.id === ME.startCourse && !ME.done[l.id]) || ALL.find(l => !ME.done[l.id]);
+
+function streakCard(){
+  const now = new Date(), dow = (now.getDay()+6)%7, mon = new Date(now); mon.setDate(now.getDate()-dow);
+  const names = LANG==='kz' ? ['дс','сс','ср','бс','жм','сб','жс'] : ['пн','вт','ср','чт','пт','сб','вс'];
+  const doneToday = Object.values(ME.doneAt).filter(d => d === today()).length;
+  const star = '<svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 2l2.4 7.6H22l-6.2 4.6 2.4 7.6L12 17.2 5.8 21.8l2.4-7.6L2 9.6h7.6z" fill="#fff"/></svg>';
+  return `<div class="streak">
+    <div class="streak-top"><h3>${t('streak_t')}</h3>
+      <div class="big"><svg width="38" height="38" viewBox="0 0 24 24"><path d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z" fill="#ffd166"/></svg><b>${ME.streak}</b></div>
+      <p>${t('streak_s')}</p><canvas id="streakArt" width="120" height="130" aria-hidden="true"></canvas></div>
+    <div class="streak-bot">
+      <div class="week">${names.map((n,i) => { const d = new Date(mon); d.setDate(mon.getDate()+i); const k = dkey(d); const on = ME.days.includes(k); const cls = on ? 'on' : (k===today() ? 'today' : (i>dow ? 'future':'')); return `<div>${n}<div class="d ${cls}">${on?star:''}</div></div>`; }).join('')}</div>
+      <div class="goal"><span>${t('goal')}</span><span>${Math.min(doneToday,1)} / 1</span></div>
+      <div class="goal-bar"><i style="width:${Math.min(doneToday,1)*100}%"></i></div>
+      <button class="pill-btn" id="topicTest"><span class="ck">${ic.check}</span>${t('topic_test')}<span class="ar">›</span></button>
+    </div></div>`;
+}
+function drawStreakArt(){
+  const c = document.getElementById('streakArt'); if (!c) return; const x = c.getContext && c.getContext('2d'); if (!x) return;
+  const star = (cx, cy, R, r, col) => { x.beginPath(); for (let i=0;i<10;i++){ const a = -Math.PI/2 + i*Math.PI/5, rr = i%2 ? r : R; x.lineTo(cx+Math.cos(a)*rr, cy+Math.sin(a)*rr); } x.closePath(); x.fillStyle = col; x.fill(); };
+  star(64, 62, 56, 24, '#ffb020'); star(64, 62, 44, 19, '#ffd166');
+  x.fillStyle = '#0b1830'; x.font = '800 38px Unbounded, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('Σ', 64, 66);
+  star(18, 18, 9, 4, '#ffffffaa'); star(108, 112, 7, 3, '#ffffff88');
+}
+
+function viewHome(){
+  const next = nextLesson();
+  const tasks = ALL.filter(l => !ME.done[l.id] && (ME.ran[l.id] || ME.lq[l.id] || l === next)).slice(0,3);
+  const noticeA = !ME.group;
+  P().className = 'page g3';
+  P().innerHTML = `${sideHTML()}
+  <div class="col">
+    <div class="banners">
+      <button class="banner b1" data-start="py"><div class="tag">${t('b1_tag')}</div><div><span class="chip">${t('b1_chip')}</span><h3>${t('b1')}</h3></div><span class="go">${t('b_go')} ${ic.chev}</span><div class="art">print()<br>&gt;&gt;&gt;</div></button>
+      <button class="banner b2" data-start="cpp"><div class="tag">${t('b2_tag')}</div><h3>${t('b2')}</h3><span class="go">${t('b_go')} ${ic.chev}</span><div class="art">{&nbsp;}</div></button>
+    </div>
+    <div class="card"><div class="card-h"><h2>${t('dirs')}</h2></div>
+      <div class="dirs">
+        ${COURSES.map(c => `<button class="dir" data-start="${c.id}"><span class="ring"><div><b style="background:${c.color}">${c.badge}</b></div></span>${tx(c.title)}</button>`).join('')}
+        <button class="dir" data-go="chat"><span class="ring"><div><b style="background:#22c55e">#</b></div></span>${t('m_chat')}</button>
+        <button class="dir" id="dirBot"><span class="ring"><div style="padding:8px">${BOT_SVG}</div></span>${t('d_bot')}</button>
+      </div></div>
+    <div class="notice"><div><b>${noticeA?t('n1_t'):t('n2_t')}</b><p>${noticeA?t('n1_s'):t('n2_s')}</p></div><button class="btn primary" data-go="${noticeA?'profile':'certs'}">${noticeA?t('n1_b'):t('n2_b')}</button></div>
+    <div class="card"><div class="card-h"><h2>${t('my_courses')}</h2></div>
+      ${COURSES.map(c => { const p = prog(c); const nl = c.lessons.find(l => !ME.done[l.id]); return `
+      <div class="course-row">
+        <span class="c-ico" style="background:${c.color}">${c.badge}</span>
+        <div class="info"><b>${tx(c.title)} 2026</b><span>Sigma Lab · ${c.lessons.length} ${t('lessons_w')} · 3 ${t('weeks_w')}</span>
+          <div class="bar" style="--cc:${c.color};margin-top:10px;max-width:320px"><i style="width:${p.p}%"></i></div></div>
+        ${nl ? `<button class="next-box" data-lesson="${nl.id}"><span class="ib">${ic.edit}</span><span style="min-width:0"><div class="t">${t('n_lesson',{n:nl.n})}: ${tx(nl.title)}</div><small>${t('it_lesson')} · ${nl.min} ${t('min')}</small></span></button>`
+             : `<button class="next-box" data-quiz="${c.id}"><span class="ib">${ic.check}</span><span><div class="t">${t('final')}</div><small>${ME.quiz[c.id]?t('best')+': '+ME.quiz[c.id].best+'/5':t('it_test')}</small></span></button>`}
+      </div>`; }).join('')}
+    </div>
+  </div>
+  <div class="col">
+    ${streakCard()}
+    <div class="card"><div class="card-h"><h2 style="font-size:18px">${t('tasks')}</h2><button class="link" data-go="catalog">${t('all_tasks')}</button></div>
+      ${tasks.length ? tasks.map(l => `<button class="task" data-lesson="${l.id}"><span class="c-ico" style="width:38px;height:38px;font-size:12px;border-radius:10px;background:${l.course.color}">${l.course.badge}</span><span><b>${t('n_lesson',{n:l.n})}: ${tx(l.title)}</b><small>${tx(l.course.title)} · ${[ME.ran[l.id]?'✓ '+(l.course.lang==='cpp'?t('req_run_cpp'):t('req_run')):'', ME.lq[l.id]?'✓ '+t('t_test'):''].filter(Boolean).join(' · ') || l.min+' '+t('min')}</small></span></button>`).join('') : `<div class="empty">${t('no_tasks')}</div>`}
+    </div>
+  </div>`;
+  drawStreakArt();
+  P().querySelectorAll('[data-start]').forEach(b => b.onclick = () => { const c = COURSES.find(x=>x.id===b.dataset.start); const l = c.lessons.find(x=>!ME.done[x.id]) || c.lessons[0]; openLesson(l.id); });
+  document.getElementById('dirBot').onclick = toggleBot;
+  document.getElementById('topicTest').onclick = () => { const l = next || ALL[0]; st.tab = 'test'; openLesson(l.id, true); };
+}
+
+function viewCatalog(){
+  P().className = 'page g2';
+  P().innerHTML = `${sideHTML()}<div class="col">
+    <div class="stats">
+      <div class="stat"><div class="v">${ME.xp}</div><div class="l">${t('st_xp')} · ${t('level')} ${level(ME.xp)}</div></div>
+      <div class="stat"><div class="v">${ME.streak}</div><div class="l">${t('st_streak')}</div></div>
+      <div class="stat"><div class="v">${Object.keys(ME.done).length}<span class="muted" style="font-size:16px"> / ${ALL.length}</span></div><div class="l">${t('st_lessons')}</div></div>
+      <div class="stat"><div class="v">${Object.keys(ME.quiz).length}<span class="muted" style="font-size:16px"> / 3</span></div><div class="l">${t('st_tests')}</div></div>
+    </div>
+    <div class="course-grid">${COURSES.map(c => { const p = prog(c); const nl = c.lessons.find(l=>!ME.done[l.id]) || c.lessons[0]; return `
+      <button class="ccard" data-lesson="${nl.id}">
+        <div class="top"><span class="c-ico" style="background:${c.color}">${c.badge}</span>${p.p===100?`<span class="pill ok">${t('done')}</span>`:`<span class="pill blue">${p.p}%</span>`}</div>
+        <h3>${tx(c.title)}</h3><p>${tx(c.desc)}</p>
+        <div class="bar" style="--cc:${c.color}"><i style="width:${p.p}%"></i></div>
+        <div class="meta"><span>${c.lessons.length} ${t('lessons_w')}</span><span>3 ${t('weeks_w')}</span><span>${c.lessons.reduce((s,l)=>s+l.min,0)} ${t('min')}</span><span>${t('beginner')}</span></div>
+        <span class="btn primary small" style="align-self:flex-start">${p.d?t('continue'):t('start')}</span>
+      </button>`; }).join('')}</div>
+  </div>`;
+}
+
+/* ---------- lesson page ---------- */
+function openLesson(id, keepTab){
+  const l = L(id); st.lesson = id; st.week = weekOf(l.n); st.ans = {}; st.retry = false; st.descOpen = false; st.outShown = false;
+  if (!keepTab) st.tab = 'theory';
+  ME.lastLesson = id; activity(); Auth.save(ME); go('learn');
+}
+function itemsHTML(c){
+  const q = st.q.trim().toLowerCase();
+  let rows = [];
+  WEEKS.forEach((w, wi) => w.forEach(x => {
+    if (x === 'test') rows.push({test:true, wi}); else rows.push({l:c.lessons[x], wi});
+  }));
+  rows = rows.filter(r => {
+    if (st.week !== null && st.week !== -1 && r.wi !== st.week) return false;
+    const done = r.test ? !!ME.quiz[c.id] : !!ME.done[r.l.id];
+    if (st.filter === 'todo' && done) return false;
+    if (st.filter === 'done' && !done) return false;
+    if (st.rated && !(r.test ? ME.quiz[c.id] : ME.lq[r.l.id])) return false;
+    if (q){ const s = r.test ? t('final') : (r.l.title.kz+' '+r.l.title.ru+' '+t('n_lesson',{n:r.l.n})); if (!s.toLowerCase().includes(q)) return false; }
+    return true;
+  });
+  if (!rows.length) return `<div class="empty">—</div>`;
+  return rows.map(r => r.test
+    ? `<button class="item ${ME.quiz[c.id]?'done':''}" data-quiz="${c.id}"><span class="st">${ME.quiz[c.id]?ic.check:''}</span><span><div class="t">${t('final')}</div><small>${t('it_test')}</small></span>${ME.quiz[c.id]?`<span class="sc">${ME.quiz[c.id].best}/5</span>`:''}</button>`
+    : `<button class="item ${ME.done[r.l.id]?'done':''} ${r.l.id===st.lesson?'cur':''}" data-lesson="${r.l.id}"><span class="st">${ME.done[r.l.id]?ic.check:''}</span><span><div class="t">${t('n_lesson',{n:r.l.n})}</div><small>${tx(r.l.title)} · ${r.l.min} ${t('min')}</small></span>${ME.lq[r.l.id]?`<span class="sc">${ME.lq[r.l.id].best}/3</span>`:''}</button>`).join('');
+}
+function panelHTML(c){
+  const tools = [['list','book','tb_lessons'],['stats','stats','tb_stats'],['fav','star','tb_fav'],['people','people','tb_people']];
+  let body = '';
+  if (st.tool === 'list'){
+    const p = prog(c);
+    body = `<div class="c-search">${ic.search}<input id="cSearch" type="search" placeholder="${t('search')}" value="${esc(st.q)}" aria-label="${t('search')}"></div>
+      <div class="weeks" role="tablist"><button class="all ${st.week===-1?'on':''}" data-week="-1">☰ ${t('all_wk')}</button>${WEEKS.map((_,i)=>`<button class="${st.week===i?'on':''}" data-week="${i}">${t('wk',{n:i+1})}</button>`).join('')}</div>
+      <div class="c-filter">
+        <select id="cFilter" aria-label="${t('f_all')}"><option value="all" ${st.filter==='all'?'selected':''}>${t('f_all')}  ${p.d}/${p.n}</option><option value="todo" ${st.filter==='todo'?'selected':''}>${t('f_todo')}</option><option value="done" ${st.filter==='done'?'selected':''}>${t('f_done')}</option></select>
+        <div class="c-toggle"><button class="${!st.rated?'on':''}" data-rated="0">${t('s_all')}</button><button class="${st.rated?'on':''}" data-rated="1">${t('s_rated')}</button></div>
+      </div>
+      <div class="items">${itemsHTML(c)}</div>`;
+  } else if (st.tool === 'stats'){
+    const p = prog(c), sc = c.lessons.filter(l=>ME.lq[l.id]).map(l=>ME.lq[l.id].best);
+    const avg = sc.length ? (sc.reduce((a,b)=>a+b,0)/sc.length).toFixed(1) : '—';
+    body = `<div style="padding:20px;display:flex;flex-direction:column;gap:16px">
+      <div><div class="row between"><span>${t('st_done')}</span><b>${p.d}/${p.n}</b></div><div class="bar" style="--cc:${c.color};margin-top:8px"><i style="width:${p.p}%"></i></div></div>
+      <div class="row between"><span>${t('st_avg')}</span><b>${avg}${sc.length?' / 3':''}</b></div>
+      <div class="row between"><span>${t('st_final')}</span><b>${ME.quiz[c.id]?ME.quiz[c.id].best+' / 5':t('not_taken')}</b></div>
+      ${c.lessons.map(l => `<div class="row between" style="font-size:14px"><span class="muted">${t('n_lesson',{n:l.n})}</span><span>${ME.lq[l.id]?ME.lq[l.id].best+'/3':'—'}</span></div>`).join('')}
+    </div>`;
+  } else if (st.tool === 'fav'){
+    const favs = c.lessons.filter(l => ME.fav[l.id]);
+    body = favs.length ? `<div class="items" style="padding-top:8px">${favs.map(l => `<button class="item ${ME.done[l.id]?'done':''} ${l.id===st.lesson?'cur':''}" data-lesson="${l.id}"><span class="st">${ME.done[l.id]?ic.check:''}</span><span><div class="t">${t('n_lesson',{n:l.n})}</div><small>${tx(l.title)}</small></span></button>`).join('')}</div>` : `<p class="muted" style="padding:20px">${t('no_fav')}</p>`;
+  } else {
+    const ppl = [{n:'Айгерім Нұрланқызы',c:'#4cc3f0',p:80},{n:'Данияр Сейітов',c:'#8fa6ff',p:60},{n:'Мадина Кәрімова',c:'#e58bff',p:60},{n:'Арман Тоқтаров',c:'#22c55e',p:40},{n:ME.name,c:ME.color,p:prog(c).p,me:true}].sort((a,b)=>b.p-a.p);
+    body = `<div style="padding:12px">${ppl.map(x => `<div class="lb-row ${x.me?'me':''}"><span class="avatar" style="background:${x.c};width:34px;height:34px;font-size:12px">${esc(initials(x.n))}</span><span style="font-size:14px">${esc(x.n)}</span><span class="xp" style="font-size:13px">${x.p}%</span></div>`).join('')}</div>`;
+  }
+  return `<div class="tools">${tools.map(([k,i,lab]) => `<button class="${st.tool===k?'on':''}" data-tool="${k}" aria-label="${t(lab)}" title="${t(lab)}">${ic[i]}</button>`).join('')}</div><div class="cpanel">${body}</div>`;
+}
+function viewLearn(){
+  const l = L(st.lesson) || ALL[0], c = l.course, idx = l.n-1;
+  const next = c.lessons[idx+1], prev = c.lessons[idx-1];
+  const rt = lessonRating(l.id), my = ME.rate[l.id]||0;
+  const keys = tx(l.keys), th = tx(l.theory);
+  const snippet = l.code.split('\n').filter(s=>s.trim()).slice(0,4).join('\n');
+  const grade = ME.lq[l.id];
+  const runOK = !!ME.ran[l.id], testOK = !!ME.lq[l.id];
+  P().className = 'page learn';
+  P().innerHTML = `
+  <div class="col sticky">${panelHTML(c)}</div>
+  <div class="col">
+    <div class="lesson-main">
+      <div class="row between" style="margin-bottom:6px"><span class="pill blue">${tx(c.title)} · ${t('wk',{n:weekOf(l.n)+1})}</span>
+        <button class="btn small ${ME.fav[l.id]?'':'ghost'}" id="favBtn">${ic.star.replace('<svg','<svg width="16" height="16"')} ${ME.fav[l.id]?t('fav_on'):t('fav')}</button></div>
+      <h1>${t('n_lesson',{n:l.n})}</h1>
+      <button class="poster" id="poster" aria-label="${t('t_code')}">
+        <canvas id="posterArt"></canvas>
+        <div class="pt"><small>${tx(c.title).toUpperCase()} · ${l.min} ${t('min')}</small><h2>${tx(l.title)}</h2></div>
+        <span class="play">${ic.play}</span>
+        <pre>${esc(snippet)}</pre>
+      </button>
+      <div class="rate"><span>${t('rate')}</span><div class="stars">${[1,2,3,4,5].map(n=>`<button data-star="${n}" class="${n<=my?'on':''}" aria-label="${n}">${ic.star.replace('fill="none"', n<=my?'fill="currentColor"':'fill="currentColor"')}</button>`).join('')}</div>
+        <span class="avg"><b>${rt.avg}</b> <span class="muted">(${rt.n} ${t('votes')})</span></span></div>
+      <div class="desc">
+        <h4>${t('desc')}</h4>
+        <div class="topics">${t('topics')}<br>${(st.descOpen?keys:keys.slice(0,2)).map((k,i)=>`${i+1}. ${esc(k)}`).join('<br>')}${st.descOpen?'':'…'}</div>
+        ${st.descOpen ? `<p class="muted" style="margin-top:12px">${t('instr')}</p>` : ''}
+        <div class="more"><button class="link" id="descBtn">${st.descOpen?t('hide'):t('show')} ${st.descOpen?'▴':'▾'}</button></div>
+      </div>
+    </div>
+    <div class="tabs-card" id="tabsCard">
+      <div class="tabs" role="tablist">${['theory','code','test'].map(k=>`<button role="tab" class="${st.tab===k?'on':''}" data-tab="${k}">${t('t_'+k)}</button>`).join('')}</div>
+      <div class="tab-body" id="tabBody"></div>
+    </div>
+    <div class="row between">
+      ${prev ? `<button class="btn" data-lesson="${prev.id}">← ${t('prev_l')}</button>` : '<span></span>'}
+      ${next ? `<button class="btn primary" data-lesson="${next.id}">${t('next_l')} →</button>` : `<button class="btn primary" data-quiz="${c.id}">${t('final')} →</button>`}
+    </div>
+  </div>
+  <div class="col sticky">
+    <div class="req"><div class="req-in"><h3>${t('req')}</h3>
+      <div class="r ok">${ic.check}${t('req_read')}</div>
+      <div class="pb"><div class="bar"><i style="width:100%"></i></div>100%</div>
+      <div class="r ${runOK?'ok':''}">${runOK?ic.check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/></svg>'}${c.lang==='cpp'?t('req_run_cpp'):t('req_run')}</div>
+      <div class="r ${testOK?'ok':''}">${testOK?ic.check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/></svg>'}${t('req_test')}</div>
+    </div><div class="grade">${grade ? `<span class="grade-pill">${t('grade')}: ${grade.best}/3</span>` : `<span class="grade-pill none">${t('no_grade')}</span>`}</div></div>
+    ${next ? `<button class="task" data-lesson="${next.id}" style="background:var(--panel)"><span class="ib" style="width:34px;height:34px;border-radius:9px;border:1px solid #47607f;display:grid;place-items:center;color:var(--muted);flex:none">${ic.edit}</span><span><small>${t('next_l')}</small><b>${t('n_lesson',{n:next.n})}: ${tx(next.title)}</b></span></button>` : ''}
+  </div>`;
+  drawPoster(c);
+  renderTab();
+  bindPanel(c);
+  document.getElementById('poster').onclick = () => { st.tab = 'code'; renderTabs(); document.getElementById('tabsCard').scrollIntoView({behavior:'smooth', block:'start'}); };
+  document.getElementById('favBtn').onclick = () => { ME.fav[l.id] = !ME.fav[l.id]; if (!ME.fav[l.id]) delete ME.fav[l.id]; Auth.save(ME); viewLearn(); bindCommon(); };
+  document.getElementById('descBtn').onclick = () => { st.descOpen = !st.descOpen; viewLearn(); bindCommon(); };
+  P().querySelectorAll('[data-star]').forEach(b => b.onclick = () => { ME.rate[l.id] = +b.dataset.star; Auth.save(ME); toast(t('rated')); viewLearn(); bindCommon(); });
+  P().querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { st.tab = b.dataset.tab; renderTabs(); });
+}
+function renderTabs(){ document.querySelectorAll('.tabs [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === st.tab)); renderTab(); }
+function bindPanel(c){
+  const root = P();
+  root.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => { st.tool = b.dataset.tool; viewLearn(); bindCommon(); });
+  root.querySelectorAll('[data-week]').forEach(b => b.onclick = () => { st.week = +b.dataset.week; viewLearn(); bindCommon(); });
+  root.querySelectorAll('[data-rated]').forEach(b => b.onclick = () => { st.rated = b.dataset.rated === '1'; viewLearn(); bindCommon(); });
+  const f = document.getElementById('cFilter'); if (f) f.onchange = () => { st.filter = f.value; viewLearn(); bindCommon(); };
+  const s = document.getElementById('cSearch'); if (s) s.oninput = () => { st.q = s.value; if (st.q) st.week = -1; const box = root.querySelector('.items'); box.innerHTML = itemsHTML(c); box.querySelectorAll('[data-lesson]').forEach(b => b.onclick = () => openLesson(b.dataset.lesson)); box.querySelectorAll('[data-quiz]').forEach(b => b.onclick = () => startQuiz(b.dataset.quiz)); root.querySelectorAll('.weeks button').forEach(b => b.classList.toggle('on', +b.dataset.week === st.week)); };
+}
+function drawPoster(c){
+  const cv = document.getElementById('posterArt'); if (!cv) return;
+  const r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio||1);
+  cv.width = r.width*dpr; cv.height = r.height*dpr; const x = cv.getContext && cv.getContext('2d'); if (!x) return; x.scale(dpr, dpr);
+  const w = r.width, h = r.height;
+  const g = x.createLinearGradient(0,0,w,h); g.addColorStop(0,'#0d1f3d'); g.addColorStop(1,'#091327'); x.fillStyle = g; x.fillRect(0,0,w,h);
+  x.strokeStyle = 'rgba(120,160,220,.08)'; x.lineWidth = 1;
+  for (let i=0;i<w;i+=32){ x.beginPath(); x.moveTo(i,0); x.lineTo(i,h); x.stroke(); }
+  for (let j=0;j<h;j+=32){ x.beginPath(); x.moveTo(0,j); x.lineTo(w,j); x.stroke(); }
+  const rad = x.createRadialGradient(w*.82,h*.35,10,w*.82,h*.35,h*.8); rad.addColorStop(0, c.color+'66'); rad.addColorStop(1,'transparent'); x.fillStyle = rad; x.fillRect(0,0,w,h);
+  x.fillStyle = c.color; x.globalAlpha = .9; x.font = `700 ${Math.round(h*.42)}px JetBrains Mono, monospace`; x.textAlign = 'right'; x.textBaseline = 'middle';
+  x.fillText(c.id==='web'?'</>':c.id==='cpp'?'C++':'Py', w-30, h*.58); x.globalAlpha = 1;
+}
+function renderTab(){
+  const l = L(st.lesson), c = l.course, body = document.getElementById('tabBody'); if (!body) return;
+  if (st.tab === 'theory'){
+    body.innerHTML = `<div class="theory"><h3 style="font-size:20px;margin-bottom:14px">${tx(l.title)}</h3>${tx(l.theory).map(p=>`<p>${p}</p>`).join('')}<ul>${tx(l.keys).map(k=>`<li>${esc(k)}</li>`).join('')}</ul>
+      <div class="row" style="margin-top:22px"><button class="btn primary" id="toCode">${t('t_code')} →</button></div></div>`;
+    document.getElementById('toCode').onclick = () => { st.tab = 'code'; renderTabs(); };
+  } else if (st.tab === 'code'){
+    const draftKey = 'sl_draft_'+ME.email+'_'+l.id, code = Store.get(draftKey, l.code);
+    body.innerHTML = `${c.lang==='cpp' ? `<div class="note">${t('cpp_note')}</div>` : ''}
+      <div class="editor"><div class="ed-head"><span class="fn">${c.file}</span><span class="muted" style="font-size:12px">${c.lang!=='cpp'?t('run_hint'):''}</span>
+        <button class="btn small ghost" id="resetCode">${t('reset')}</button>
+        ${c.lang==='cpp' ? `<button class="btn small primary" id="showOut">${t('show_out')}</button>` : `<button class="btn small primary" id="runCode">▶ ${t('run')}</button>`}</div>
+        <textarea class="code" id="codeArea" spellcheck="false" aria-label="${c.file}">${esc(code)}</textarea>
+        <div class="console"><div class="h">${c.lang==='html'?t('preview'):c.lang==='cpp'?t('expected'):t('output')}</div>
+          ${c.lang==='html' ? `<iframe id="preview" sandbox="allow-scripts" title="preview"></iframe>` : c.lang==='cpp' ? `<pre id="cppOut">${st.outShown||ME.ran[l.id] ? esc(l.out) : '…'}</pre>` : `<pre id="pyOut" class="muted">▶ ${t('run')}</pre>`}</div></div>`;
+    const ta = document.getElementById('codeArea');
+    ta.addEventListener('keydown', e => {
+      if (e.key === 'Tab'){ e.preventDefault(); const s = ta.selectionStart; ta.setRangeText('    ', s, ta.selectionEnd, 'end'); }
+      if ((e.ctrlKey||e.metaKey) && e.key === 'Enter'){ e.preventDefault(); runCode(l, ta.value); }
+    });
+    ta.addEventListener('input', () => Store.set(draftKey, ta.value));
+    document.getElementById('resetCode').onclick = () => { ta.value = l.code; Store.del(draftKey); if (c.lang==='html') runCode(l, l.code, true); };
+    const rb = document.getElementById('runCode'); if (rb) rb.onclick = () => runCode(l, ta.value);
+    const so = document.getElementById('showOut'); if (so) so.onclick = () => { st.outShown = true; document.getElementById('cppOut').textContent = l.out; markRan(l); };
+    if (c.lang==='html') runCode(l, code, true);
+  } else {
+    renderMiniTest(l, body);
+  }
+}
+function markRan(l){
+  if (ME.ran[l.id]) return;
+  ME.ran[l.id] = true; activity(); const fin = tryComplete(l); persist();
+  refreshReq(fin);
+}
+function refreshReq(full){ if (full){ const tab = st.tab; viewLearn(); bindCommon(); st.tab = tab; } else { const y = window.scrollY; const tab = st.tab; viewLearn(); bindCommon(); st.tab = tab; window.scrollTo(0, y); } renderHeader(); }
+
+/* ---------- code runners ---------- */
+let pyP = null;
+function loadPy(){
+  if (pyP) return pyP;
+  pyP = new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js';
+    s.onload = () => loadPyodide({indexURL:'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/'}).then(res, rej);
+    s.onerror = rej; document.head.appendChild(s);
+  }).catch(e => { pyP = null; throw e; });
+  return pyP;
+}
+async function runCode(l, code, silent){
+  const c = l.course;
+  if (c.lang === 'html'){ const f = document.getElementById('preview'); if (f) f.srcdoc = code; if (!silent) markRanKeep(l); return; }
+  const out = document.getElementById('pyOut'); if (!out) return;
+  out.className = 'muted'; out.textContent = t('py_loading');
+  try{
+    const py = await loadPy(); let buf = '';
+    py.setStdout({batched: s => buf += s + '\n'}); py.setStderr({batched: s => buf += s + '\n'});
+    try{ await py.runPythonAsync(code); out.className = ''; out.textContent = buf || t('no_output'); markRanKeep(l); }
+    catch(err){ out.className = 'e'; out.textContent = buf + String(err.message||err).split('\n').filter(Boolean).slice(-3).join('\n'); }
+  }catch(e){ out.className = 'e'; out.textContent = t('py_fail'); }
+}
+/* mark the requirement without rebuilding the editor (keeps output visible) */
+function markRanKeep(l){
+  if (ME.ran[l.id]) return;
+  ME.ran[l.id] = true; activity(); const fin = tryComplete(l); persist(); renderHeader();
+  const reqs = P().querySelectorAll('.req .r');
+  if (reqs[1]){ reqs[1].classList.add('ok'); reqs[1].querySelector('svg').outerHTML = ic.check; }
+  if (fin){ P().querySelectorAll(`[data-lesson="${l.id}"]`).forEach(b => { b.classList.add('done'); const s = b.querySelector('.st'); if (s) s.innerHTML = ic.check; }); }
+}
+
+/* ---------- per-lesson mini-test ---------- */
+function renderMiniTest(l, body){
+  const qs = lessonQuiz(l.id), res = ME.lq[l.id];
+  const show = res && !st.retry;
+  const ans = show ? (res.ans && res.ans.length ? res.ans : null) : st.ans;
+  body.innerHTML = `${qs.map((q, qi) => {
+      const a = ans ? ans[qi] : undefined;
+      const pts = show && ans ? (a === q.a ? 1 : 0) : 0;
+      return `<div class="qblock"><div class="qhead"><b>${t('q_n',{n:qi+1})}</b><span class="pts">${t('pts')}: ${show && ans ? pts : '0'}/1</span></div>
+        <div class="qtext">${esc(tx(q.q))}</div>
+        ${q.opts.map((o, oi) => { let cls = ''; if (show && ans){ if (oi === q.a) cls = 'right'; else if (oi === a) cls = 'wrong'; } else if (a === oi) cls = 'sel';
+          return `<button class="opt ${cls}" data-q="${qi}" data-o="${oi}" ${show?'disabled':''}><span class="rd">${cls==='right'?ic.check.replace('width="16" height="16"','width="12" height="12"'):''}</span><span class="${typeof o==='string'?'ot':''}">${esc(tx(o))}</span></button>`; }).join('')}
+      </div>`; }).join('')}
+    <div class="q-actions">
+      ${show ? `<span class="pill ok" style="font-size:15px;padding:8px 14px">${t('your_res',{s:res.last ?? res.best, n:qs.length})} · ${t('best')}: ${res.best}/3</span><button class="btn outline" id="qRetry">${t('retry')}</button>`
+             : `<span class="err" id="qErr"></span><button class="btn primary" id="qSubmit">${t('submit')}</button>`}
+    </div>`;
+  body.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { st.ans[+b.dataset.q] = +b.dataset.o; renderMiniTest(l, body); });
+  const sb = document.getElementById('qSubmit');
+  if (sb) sb.onclick = () => {
+    if (qs.some((_, i) => st.ans[i] === undefined)){ document.getElementById('qErr').textContent = t('answer_all'); return; }
+    const score = qs.filter((q, i) => st.ans[i] === q.a).length;
+    const prev = ME.lq[l.id]?.best ?? 0;
+    ME.xp += Math.max(0, score - prev) * 5;
+    ME.lq[l.id] = {best:Math.max(prev, score), last:score, ans:qs.map((_, i) => st.ans[i])};
+    st.retry = false; st.ans = {}; activity();
+    const fin = tryComplete(l); persist();
+    toast(t('your_res',{s:score, n:qs.length}) + (score>prev?` · +${(score-prev)*5} XP`:''), score===3);
+    st.tab = 'test'; refreshReq(fin);
+  };
+  const rb = document.getElementById('qRetry'); if (rb) rb.onclick = () => { st.retry = true; st.ans = {}; renderMiniTest(l, body); };
+}
+
+/* ---------- final tests ---------- */
+function viewTests(){
+  P().className = 'page g2';
+  if (st.quiz){ P().innerHTML = sideHTML() + '<div class="col" id="quizCol"></div>'; return viewQuiz(); }
+  P().innerHTML = `${sideHTML()}<div class="col">
+    <div class="card"><div class="card-h"><h2>${t('m_tests')}</h2></div><p class="muted">${t('tests_sub')}</p></div>
+    <div class="course-grid">${COURSES.map(c => { const r = ME.quiz[c.id]; const p = prog(c); return `
+      <div class="ccard" style="cursor:default">
+        <div class="top"><span class="c-ico" style="background:${c.color}">${c.badge}</span>${r?`<span class="pill ${r.best>=4?'ok':'gold'}">${t('best')}: ${r.best}/5</span>`:`<span class="pill">${t('not_taken')}</span>`}</div>
+        <h3>${t('final')}: ${tx(c.title)}</h3>
+        <p>${t('it_test')} · ~3 ${t('min')}</p>
+        <div class="meta"><span>${t('st_done')}: ${p.d}/${p.n}</span></div>
+        <button class="btn ${r?'':'primary'}" data-quiz="${c.id}">${r?t('retake'):t('take_test')}</button>
+      </div>`; }).join('')}</div>
+    <div class="card"><div class="card-h"><h2 style="font-size:18px">${t('t_test')}</h2></div>
+      ${COURSES.map(c => `<div class="row" style="margin-top:10px;gap:8px"><b style="min-width:150px">${tx(c.title)}</b>${c.lessons.map(l => `<button class="pill ${ME.lq[l.id]?(ME.lq[l.id].best===3?'ok':'blue'):''}" data-lesson="${l.id}" style="border:0;cursor:pointer">${l.n}: ${ME.lq[l.id]?ME.lq[l.id].best+'/3':'—'}</button>`).join('')}</div>`).join('')}
+    </div>
+  </div>`;
+}
+function startQuiz(id){ st.quiz = {id, i:0, sel:null, checked:false, res:[]}; go('tests'); }
+function viewQuiz(){
+  const col = document.getElementById('quizCol'), q = st.quiz, list = QUIZZES[q.id], c = COURSES.find(x=>x.id===q.id);
+  if (q.i >= list.length){
+    const score = q.res.filter(Boolean).length, prev = ME.quiz[q.id]?.best ?? 0;
+    if (!q.saved){ const gain = Math.max(0, score-prev)*10; ME.quiz[q.id] = {best:Math.max(score,prev), attempts:(ME.quiz[q.id]?.attempts||0)+1, last:score}; ME.xp += gain; q.gain = gain; q.saved = true; activity(); persist(); renderHeader(); }
+    const pct = score/list.length*100;
+    col.innerHTML = `<div class="card quiz" style="text-align:center;padding:36px">
+      <p class="muted">${t('final')} · ${tx(c.title)}</p>
+      <div class="ring" style="background:conic-gradient(${score>=4?'var(--ok)':score>=3?'var(--gold)':'var(--bad)'} ${pct}%, var(--panel-2) 0)"><div>${score}/${list.length}</div></div>
+      <h2 style="font-size:20px">${score>=5?t('res_great'):score>=3?t('res_ok'):t('res_low')}</h2>
+      ${q.gain?`<p style="margin-top:10px"><span class="pill gold">${t('xp_got',{x:q.gain})}</span></p>`:''}
+      <div class="row" style="justify-content:center;margin-top:22px"><button class="btn primary" data-quiz="${q.id}">${t('retake')}</button><button class="btn" id="toTests">${t('to_tests')}</button>${certOK(c)?`<button class="btn" data-go="certs">${t('m_certs')}</button>`:''}</div></div>`;
+    document.getElementById('toTests').onclick = () => { st.quiz = null; render(); };
+    bindCommon(); return;
+  }
+  const it = list[q.i];
+  col.innerHTML = `<div class="card quiz">
+    <div class="row between" style="margin-bottom:12px"><span class="pill blue">${t('final')} · ${tx(c.title)}</span><span class="muted" style="font-size:13px">${t('q_of',{i:q.i+1,n:list.length})}</span></div>
+    <div class="q-prog">${list.map((_,i)=>`<i class="${i<q.res.length?(q.res[i]?'ok':'bad'):i===q.i?'on':''}"></i>`).join('')}</div>
+    <div class="qhead"><b>${t('q_n',{n:q.i+1})}</b><span class="pts">${t('pts')}: ${q.checked && q.sel===it.a ? 1 : 0}/1</span></div>
+    <div class="qtext">${esc(tx(it.q))}</div>
+    ${it.o.map((o,i) => { let cls = ''; if (q.checked){ if (i===it.a) cls='right'; else if (i===q.sel) cls='wrong'; } else if (i===q.sel) cls='sel';
+      return `<button class="opt ${cls}" data-opt="${i}" ${q.checked?'disabled':''}><span class="rd">${cls==='right'?ic.check.replace('width="16" height="16"','width="12" height="12"'):''}</span><span class="${typeof o==='string'?'ot':''}">${esc(tx(o))}</span></button>`; }).join('')}
+    ${q.checked?`<div class="note" style="margin:16px 0 0;background:var(--panel-2);color:#d3dbea"><b style="color:${q.sel===it.a?'var(--ok)':'var(--bad)'}">${q.sel===it.a?t('right'):t('wrong')}</b> ${esc(tx(it.ex))}</div>`:''}
+    <div class="q-actions"><span></span>${q.checked?`<button class="btn primary" id="qNext">${q.i===list.length-1?t('finish'):t('next')+' →'}</button>`:`<button class="btn primary" id="qCheck" ${q.sel===null?'disabled':''}>${t('check')}</button>`}</div></div>`;
+  col.querySelectorAll('[data-opt]').forEach(b => b.onclick = () => { q.sel = +b.dataset.opt; viewQuiz(); });
+  const ck = document.getElementById('qCheck'); if (ck) ck.onclick = () => { q.checked = true; q.res.push(q.sel===it.a); viewQuiz(); };
+  const nx = document.getElementById('qNext'); if (nx) nx.onclick = () => { q.i++; q.sel = null; q.checked = false; viewQuiz(); };
+}
+
+/* ---------- chat ---------- */
+const Chat = {
+  seed(){ const ago = m => Date.now() - m*60000; return {
+    general:[{n:'Sigma Bot',c:'#1e8bff',bot:true,t:ago(300),x:'Қош келдіңіздер! Сұрақтарды тақырыптық бөлмелерге жазыңыз.\nДобро пожаловать! Вопросы пишите в тематические комнаты.'},
+             {n:'Айгерім Нұрланқызы',c:'#4cc3f0',t:ago(95),x:'Сәлеметсіздер ме! Бүгін Python-ның 3-сабағын бітірдім, мини-тест 3/3 🎉'},
+             {n:'Данияр Сейітов',c:'#8fa6ff',t:ago(40),x:'Привет всем! Кто уже сдал итоговый тест по C++ на 5/5?'}],
+    python:[{n:'Мадина Кәрімова',c:'#e58bff',t:ago(180),x:'range(1, 6) неге 6-ны қоспайды?'},{n:'Арман Тоқтаров',c:'#22c55e',t:ago(170),x:'Себебі соңғы шекара кірмейді: 1, 2, 3, 4, 5 шығады.'}],
+    cpp:[{n:'Данияр Сейітов',c:'#8fa6ff',t:ago(120),x:'Почему 7 / 2 даёт 3, а не 3.5?'},{n:'Әлия Бекова',c:'#ff7a59',t:ago(115),x:'Потому что int / int — целочисленное деление. Напиши 7.0 / 2.'}],
+    web:[{n:'Әлия Бекова',c:'#ff7a59',t:ago(60),x:'Flexbox-та элементті ортаға қалай қоямын?'},{n:'Sigma Bot',c:'#1e8bff',bot:true,t:ago(59),x:'display: flex; justify-content: center; align-items: center;'}]
+  }; },
+  load(){ return Store.get('sl_chat', null) || this.seed(); },
+  post(room, msg){ const all = this.load(); (all[room] = all[room] || []).push(msg); Store.set('sl_chat', all); }
+};
+function viewChat(){
+  const rooms = ['general','python','cpp','web'];
+  P().className = 'page g2';
+  P().innerHTML = `${sideHTML()}<div class="col"><div class="chat">
+    <div class="rooms"><div class="h">${t('rooms')}</div>${rooms.map(r=>`<button class="room ${st.room===r?'on':''}" data-room="${r}"><span class="hs">#</span>${t('room_'+r)}</button>`).join('')}</div>
+    <div class="thread"><div class="thread-head"><b><span style="color:var(--accent)">#</span> ${t('room_'+st.room)}</b><div class="muted" style="font-size:13px">${t('room_'+st.room+'_d')}</div></div>
+      <div class="msgs" id="msgs"></div><div class="typing" id="typing"></div>
+      <form class="composer" id="composer"><input class="input" id="msgIn" autocomplete="off" placeholder="${t('chat_ph')}" maxlength="600"><button class="btn primary" type="submit">${t('send')}</button></form>
+      <div class="demo-note">${t('chat_note')}</div></div></div></div>`;
+  drawMsgs();
+  P().querySelectorAll('[data-room]').forEach(b => b.onclick = () => { st.room = b.dataset.room; viewChat(); bindCommon(); });
+  document.getElementById('composer').onsubmit = e => {
+    e.preventDefault(); const inp = document.getElementById('msgIn'), x = inp.value.trim(); if (!x) return;
+    Chat.post(st.room, {n:ME.name, c:ME.color, t:Date.now(), x, me:ME.email}); inp.value = ''; drawMsgs();
+    if (!ME.ach.includes('chat')){ ME.xp += 5; grant('chat'); persist(); renderHeader(); }
+    const room = st.room; document.getElementById('typing').textContent = t('typing');
+    askBot(x).then(reply => { Chat.post(room, {n:'Sigma Bot', c:'#1e8bff', bot:true, t:Date.now(), x:reply}); if (st.route==='chat' && st.room===room){ drawMsgs(); const ty = document.getElementById('typing'); if (ty) ty.textContent=''; } });
+  };
+}
+function drawMsgs(){
+  const box = document.getElementById('msgs'); if (!box) return;
+  box.innerHTML = (Chat.load()[st.room]||[]).map(m => `<div class="msg ${m.me===ME.email?'me':''} ${m.bot?'bot':''}"><span class="avatar" style="background:${m.c}">${m.bot?'Σ':esc(initials(m.n))}</span><div class="b"><div class="who">${esc(m.n)}<time>${fmtTime(m.t)}</time></div><div class="tx">${esc(m.x)}</div></div></div>`).join('');
+  box.scrollTop = box.scrollHeight;
+}
+
+/* ---------- rating ---------- */
+function viewRating(){
+  const board = [{n:'Айгерім Нұрланқызы',xp:640,c:'#4cc3f0',g:'ЕП-25-20К'},{n:'Данияр Сейітов',xp:520,c:'#8fa6ff',g:'ВТ-25-11'},{n:'Мадина Кәрімова',xp:455,c:'#e58bff',g:'ЕП-25-20К'},{n:'Арман Тоқтаров',xp:380,c:'#22c55e',g:'ИС-25-03'},{n:'Әлия Бекова',xp:300,c:'#ff7a59',g:'ВТ-25-11'},{n:'Нұрсұлтан Әлиев',xp:210,c:'#ffb020',g:'ИС-25-03'},{n:ME.name,xp:ME.xp,c:ME.color,g:ME.group,me:true}].sort((a,b)=>b.xp-a.xp);
+  P().className = 'page g2';
+  P().innerHTML = `${sideHTML()}<div class="col"><div class="card"><div class="card-h"><div><h2>${t('rating_t')}</h2><p class="muted" style="font-size:14px;margin-top:4px">${t('rating_s')}</p></div><span class="pill gold">${t('level')} ${level(ME.xp)} · ${ME.xp} XP</span></div>
+    ${board.map((p,i)=>`<div class="lb-row ${p.me?'me':''}"><span class="pos ${i===0?'p1':''}">${i+1}</span><span class="avatar" style="background:${p.c}">${esc(initials(p.n))}</span><span><b>${esc(p.n)}</b><br><small class="muted">${esc(p.g||'—')} · ${t('level')} ${level(p.xp)}</small></span><span class="xp">${p.xp} XP</span></div>`).join('')}
+  </div></div>`;
+}
+
+/* ---------- certificates ---------- */
+function viewCerts(){
+  P().className = 'page g2';
+  P().innerHTML = `${sideHTML()}<div class="col"><div class="card"><div class="card-h"><h2>${t('m_certs')}</h2></div><p class="muted">${t('cert_lock')}</p></div>
+    <div class="two">${COURSES.map(c => { const ok = certOK(c), p = prog(c), last = Object.entries(ME.doneAt).filter(([k])=>k.startsWith(c.id)).map(([,v])=>v).sort().pop();
+      return ok ? `<div class="cert"><span class="ct">${t('cert_t')}</span><span style="font-size:13px;color:#8a6a1e">Sigma Lab · Learn And Build</span>
+          <div class="nm">${esc(ME.name)}</div><div>«${tx(c.title)}» ${t('cert_line')}</div>
+          <div style="margin-top:auto;font-size:13px;color:#68718a">${t('cert_date')}: ${last||today()} · ${t('cert_no')} SL-${c.id.toUpperCase()}-${hash(ME.email+c.id).slice(1,7).toUpperCase()}<br>${t('best')}: ${ME.quiz[c.id].best}/5</div>
+          <span class="seal">${SIGMA}</span></div>`
+        : `<div class="cert locked"><span class="ct">${tx(c.title)}</span><div style="margin-top:10px">${t('st_done')}: ${p.d}/${p.n} · ${t('st_final')}: ${ME.quiz[c.id]?ME.quiz[c.id].best+'/5':t('not_taken')}</div>
+          <div class="bar" style="--cc:${c.color};margin:14px 0"><i style="width:${p.p}%"></i></div>
+          <div style="margin-top:auto"><button class="btn small primary" data-${p.p===100?'quiz':'lesson'}="${p.p===100?c.id:(c.lessons.find(l=>!ME.done[l.id])||c.lessons[0]).id}">${p.p===100?t('take_test'):t('continue')}</button></div></div>`; }).join('')}</div></div>`;
+}
+
+/* ---------- notices ---------- */
+function viewNotices(){
+  P().className = 'page g2';
+  P().innerHTML = `${sideHTML()}<div class="col"><div class="card"><div class="card-h"><h2>${t('m_notices')}</h2><button class="link" id="readAll2">${t('mark_read')}</button></div>
+    ${ME.notes.length ? ME.notes.map(n => `<div class="note-row ${n.read?'read':''}"><span class="b"></span><div><div>${esc(n[LANG])}</div><small class="muted">${fmtAgo(n.t)}</small></div></div>`).join('') : `<div class="empty">${t('no_notes')}</div>`}</div></div>`;
+  document.getElementById('readAll2').onclick = () => { ME.notes.forEach(n=>n.read=true); persist(); render(); };
+}
+
+/* ---------- feedback ---------- */
+function viewFeedback(){
+  P().className = 'page g2';
+  P().innerHTML = `${sideHTML()}<div class="col"><div class="two">
+    <div class="card"><div class="card-h"><h2>${t('fb_t')}</h2></div>
+      <form id="fbForm" style="display:flex;flex-direction:column;gap:14px" novalidate>
+        <div class="field"><label for="fb_type">${t('fb_type')}</label><select class="input" id="fb_type"><option value="idea">${t('fb_idea')}</option><option value="bug">${t('fb_bug')}</option><option value="q">${t('fb_q')}</option></select></div>
+        <div class="field"><label for="fb_text">${t('fb_text')}</label><textarea class="input" id="fb_text" maxlength="1000" placeholder="${t('fb_ph')}" style="min-height:150px"></textarea></div>
+        <div class="row between"><span class="err" id="fbErr"></span><button class="btn primary" type="submit">${t('send')}</button></div>
+      </form></div>
+    <div class="card"><div class="card-h"><h2 style="font-size:18px">${t('fb_hist')}</h2></div>
+      ${ME.fb.length ? ME.fb.map(f => `<div class="fb-item"><div class="row between"><span class="pill blue">${t('fb_'+f.type)}</span><small class="muted">${fmtAgo(f.t)} · ${t('fb_status')}</small></div><p style="margin-top:8px">${esc(f.x)}</p></div>`).join('') : `<div class="empty">${t('fb_empty')}</div>`}</div>
+  </div></div>`;
+  document.getElementById('fbForm').onsubmit = e => {
+    e.preventDefault(); const x = document.getElementById('fb_text').value.trim();
+    if (x.length < 10){ document.getElementById('fbErr').textContent = t('fb_err'); return; }
+    ME.fb.unshift({type:document.getElementById('fb_type').value, x, t:Date.now()}); persist(); toast(t('fb_sent')); viewFeedback(); bindCommon();
+  };
+}
+
+/* ---------- profile ---------- */
+function viewProfile(){
+  const lv = level(ME.xp), into = ME.xp % 100;
+  const joined = new Date(ME.joined).toLocaleDateString(LANG==='kz'?'kk-KZ':'ru-RU',{day:'numeric',month:'long',year:'numeric'});
+  P().className = 'page g2';
+  P().innerHTML = `${sideHTML()}<div class="col">
+    <div class="card p-head"><span class="avatar xl" style="background:${ME.color}">${esc(initials(ME.name))}</span>
+      <div style="flex:1;min-width:220px"><h2 style="font-size:24px">${esc(ME.name)}</h2><p class="muted">${esc(ME.email)}${ME.group?' · '+esc(ME.group):''}</p>
+        <div class="row" style="margin-top:8px"><span class="pill gold">${t('level')} ${lv}</span><span class="pill blue">${ME.xp} XP</span><span class="pill">${t('st_streak')}: ${ME.streak}</span></div>
+        <div class="xpbar"><i style="width:${into}%"></i></div><p class="muted" style="font-size:12.5px;margin-top:4px">${into}/100 XP → ${t('level')} ${lv+1}</p></div>
+      <div class="muted" style="font-size:13px">${t('member_since')}<br><b style="color:var(--ink)">${joined}</b></div></div>
+    <div class="two">
+      <div class="card"><div class="card-h"><h2 style="font-size:18px">${t('edit_profile')}</h2></div>
+        <form id="pForm" class="form-grid" novalidate>
+          <div class="field"><label for="p_name">${t('name')}</label><input class="input" id="p_name" value="${esc(ME.name)}"></div>
+          <div class="field"><label for="p_group">${t('group_s')}</label><input class="input" id="p_group" value="${esc(ME.group)}" placeholder="ЕП-25-20К"></div>
+          <div class="field full"><label for="p_bio">${t('bio')}</label><textarea class="input" id="p_bio" maxlength="300">${esc(ME.bio)}</textarea></div>
+          <div class="field"><label>${t('avatar_color')}</label><div class="swatches" id="sw">${COLORS.map(c=>`<button type="button" style="background:${c}" class="${ME.color===c?'on':''}" data-c="${c}" aria-label="${c}"></button>`).join('')}</div></div>
+          <div class="field"><label>${t('ui_lang')}</label><div class="seg" id="pLang">${langSeg()}</div></div>
+          <div class="full row between"><span class="err" id="p_err"></span><button class="btn primary" type="submit">${t('save')}</button></div>
+        </form></div>
+      <div class="card"><div class="card-h"><h2 style="font-size:18px">${t('course_prog')}</h2></div>
+        <div style="display:flex;flex-direction:column;gap:16px">${COURSES.map(c => { const p = prog(c), r = ME.quiz[c.id]; return `<div><div class="row between"><b>${tx(c.title)}</b><span class="muted mono" style="font-size:13px">${p.d}/${p.n}</span></div><div class="bar" style="--cc:${c.color};margin:8px 0 6px"><i style="width:${p.p}%"></i></div><span class="muted" style="font-size:13px">${t('st_final')}: ${r?r.best+'/5':t('not_taken')}</span></div>`; }).join('')}</div></div>
+    </div>
+    <div class="card"><div class="card-h"><h2 style="font-size:18px">${t('ach')} · ${ACH.filter(a=>ME.ach.includes(a.id)).length}/${ACH.length}</h2></div>
+      <div class="ach">${ACH.map(a => { const on = ME.ach.includes(a.id); return `<div class="${on?'on':'off'}"><span class="ic">${a.ic}</span><b>${tx(a.n)}</b><span>${tx(a.d)}</span></div>`; }).join('')}</div></div>
+    <div class="card"><div class="card-h"><h2 style="font-size:18px">${t('bot_set')}</h2>${botUrl()?`<span class="pill ok">n8n</span>`:''}</div>
+      <div class="field"><label for="botUrl">${t('bot_url')}</label><input class="input mono" id="botUrl" value="${esc(Store.get('sl_bot_url','') || BOT_URL)}" placeholder="https://your-n8n.app/webhook/sigma-bot"></div>
+      <p class="muted" style="font-size:13px;margin-top:6px">${t('bot_url_note')}</p>
+      <div class="row" style="margin-top:12px"><button class="btn primary small" id="botSave">${t('save')}</button><button class="btn small" id="botTest">${t('bot_test')}</button><span id="botRes" style="font-size:13.5px"></span></div></div>
+    <div class="card"><div class="card-h"><h2 style="font-size:18px">${t('account')}</h2></div><p class="muted" style="margin-bottom:14px">${t('db_note')}</p>
+      <div class="row">${st.resetArm ? `<button class="btn danger" id="resetYes">${t('reset_sure')}</button><button class="btn ghost" id="resetNo">${t('cancel')}</button>` : `<button class="btn danger" id="resetArm">${t('reset_prog')}</button>`}<button class="btn" id="logout2">${ic.logout} ${t('logout')}</button></div></div>
+  </div>`;
+  let color = ME.color;
+  P().querySelectorAll('#sw button').forEach(b => b.onclick = () => { color = b.dataset.c; P().querySelectorAll('#sw button').forEach(x=>x.classList.toggle('on', x===b)); });
+  P().querySelectorAll('#pLang [data-lang]').forEach(b => b.onclick = () => setLang(b.dataset.lang));
+  document.getElementById('pForm').onsubmit = e => {
+    e.preventDefault(); const name = document.getElementById('p_name').value.trim();
+    if (name.length < 2){ document.getElementById('p_err').textContent = t('err_name'); return; }
+    ME.name = name; ME.group = document.getElementById('p_group').value.trim(); ME.bio = document.getElementById('p_bio').value.trim(); ME.color = color;
+    persist(); render(); toast(t('saved'));
+  };
+  const arm = document.getElementById('resetArm'); if (arm) arm.onclick = () => { st.resetArm = true; render(); };
+  const no = document.getElementById('resetNo'); if (no) no.onclick = () => { st.resetArm = false; render(); };
+  const yes = document.getElementById('resetYes'); if (yes) yes.onclick = () => { Object.assign(ME, {done:{}, doneAt:{}, quiz:{}, lq:{}, ran:{}, ach:[], xp:0, lastLesson:null}); st.resetArm = false; Auth.save(ME); render(); toast(t('reset_done')); };
+  document.getElementById('logout2').onclick = logout;
+  document.getElementById('botSave').onclick = () => { Store.set('sl_bot_url', document.getElementById('botUrl').value.trim()); toast(t('saved')); render(); };
+  document.getElementById('botTest').onclick = async () => {
+    const res = document.getElementById('botRes'), url = document.getElementById('botUrl').value.trim(); if (!url) return;
+    res.className = 'muted'; res.textContent = '…';
+    try{ const r = await askBot(LANG==='kz' ? 'Сәлем! Бір сөйлеммен жауап бер.' : 'Привет! Ответь одним предложением.', url); res.className = ''; res.style.color = 'var(--ok)'; res.textContent = t('bot_ok') + r.slice(0, 80); }
+    catch(e){ res.style.color = 'var(--bad)'; res.textContent = t('bot_fail'); }
+  };
+}
+
+/* ---------- wiring ---------- */
+function bindCommon(){
+  const root = P();
+  root.querySelectorAll('[data-lesson]').forEach(b => b.onclick = () => openLesson(b.dataset.lesson));
+  root.querySelectorAll('[data-quiz]').forEach(b => b.onclick = () => startQuiz(b.dataset.quiz));
+  root.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
+  document.querySelectorAll('#crumbs [data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
+  document.querySelectorAll('#app [data-lang]').forEach(b => b.onclick = () => setLang(b.dataset.lang));
+  document.getElementById('drawerBg').classList.toggle('open', st.drawer);
+}
+function render(){
+  document.documentElement.lang = LANG === 'kz' ? 'kk' : 'ru';
+  if (!ME){ renderLanding(); return; }
+  if (st.route !== 'tests') st.quiz = null;
+  renderHeader();
+  ({home:viewHome, catalog:viewCatalog, learn:viewLearn, tests:viewTests, chat:viewChat, rating:viewRating, certs:viewCerts, notices:viewNotices, profile:viewProfile, feedback:viewFeedback}[st.route] || viewHome)();
+  bindCommon();
+  window.scrollTo(0, 0);
+}
+function setLang(l){ LANG = l; Store.set('sl_lang', l); render(); if (!document.getElementById('botPanel').classList.contains('hidden')) renderBot(); if (!document.getElementById('authModal').classList.contains('hidden')) renderAuth(); }
+let rT; window.addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() => { if (ME && st.route === 'learn') drawPoster(L(st.lesson).course); }, 150); });
+
+function boot(){
+  ME = Auth.current();
+  document.getElementById('landing').classList.toggle('hidden', !!ME);
+  document.getElementById('app').classList.toggle('hidden', !ME);
+  document.getElementById('fab').classList.toggle('hidden', !ME);
+  if (ME){
+    touchStreak(ME); persist();
+    const h = location.hash.slice(1);
+    st.route = ROUTES.includes(h) ? h : 'home';
+    st.lesson = ME.lastLesson || COURSES.find(c=>c.id===ME.startCourse).lessons[0].id;
+    st.week = weekOf(L(st.lesson).n);
+  }
+  render();
+}
+boot();
+</script>
+</body>
+</html>
